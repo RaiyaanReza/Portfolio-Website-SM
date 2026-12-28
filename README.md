@@ -2,7 +2,7 @@
 
 A research portfolio: nine pages, dark and light themes, and five paper explainers with small interactive demos.
 
-**Status:** phases 1 to 3 of the plan are built: all nine pages (Home, Research, five paper pages with their demos, Experience and About), in dark and light themes. The remaining motion effects and the finishing steps (phases 4 and 5) come next. The "Download CV" buttons appear once `public/files/cv.pdf` is added.
+**Status:** phases 1 to 4 of the plan are built: all nine pages (Home, Research, five paper pages with their demos, Experience and About), in dark and light themes, with their motion effects. The finishing steps (phase 5) come next. The "Download CV" buttons appear once `public/files/cv.pdf` is added.
 
 ## Run it on your computer
 
