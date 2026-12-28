@@ -1,16 +1,17 @@
 ---
 /**
- * The arch on the Home banner. Put a photo at src/assets/portrait.jpg (or .png,
- * .webp, .avif) and it takes the place of the drawn figure.
+ * The arch on the Home banner and the About page. Put a photo at src/assets/portrait.jpg
+ * (or .png, .webp, .avif) and it takes the place of the drawn figure. The arch is
+ * 7 wide by 10 tall, so crop the photo that way, with the face in the upper third.
  */
 import { Image } from 'astro:assets';
 
 interface Props {
-  /** The thin drifting arch behind the picture, on wide screens. */
-  outline?: boolean;
+  /** Three thin arches behind the picture, one in each thread colour. */
+  arches?: boolean;
 }
 
-const { outline = true } = Astro.props;
+const { arches = true } = Astro.props;
 
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portrait.{jpg,jpeg,png,webp,avif}', {
   eager: true,
@@ -18,9 +19,14 @@ const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portra
 const photo = Object.values(photos)[0]?.default;
 ---
 
-<div class="portrait">
-  {outline && <div class="outline" aria-hidden="true" />}
-  <div class="frame">
+<div class:list={['portrait', { arched: arches }]}>
+  {
+    arches &&
+      ['rose', 'teal', 'amber'].map((thread, i) => (
+        <div class="arch" style={`--colour: var(--${thread}); --step: ${i + 1}`} aria-hidden="true" />
+      ))
+  }
+  <div class:list={['frame', { filled: photo }]}>
     {
       photo ? (
         <Image src={photo} alt="Sanjana Aktar Maria" widths={[420, 840]} sizes="(min-width: 1000px) 420px, 260px" loading="eager" />
@@ -40,8 +46,12 @@ const photo = Object.values(photos)[0]?.default;
     width: 260px;
     aspect-ratio: 420 / 600;
   }
+  /* The arches lean to the right, so the picture steps left to stay in the middle. */
+  .arched {
+    left: -3%;
+  }
   .frame,
-  .outline {
+  .arch {
     border-radius: 50% 50% 6.667% 6.667% / 35% 35% 4.667% 4.667%;
   }
   .frame {
@@ -50,6 +60,13 @@ const photo = Object.values(photos)[0]?.default;
     height: 100%;
     overflow: hidden;
     background: linear-gradient(var(--portrait-top), var(--portrait-bottom));
+  }
+  /* In the dark theme the foot of the photo fades into the page. */
+  .filled::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, light-dark(transparent, rgb(21 11 38 / 0.6)), transparent 26%);
   }
   .frame svg,
   .frame :global(img) {
@@ -60,24 +77,23 @@ const photo = Object.values(photos)[0]?.default;
   ellipse {
     fill: var(--portrait-shape);
   }
-  .outline {
-    display: none;
+  .arch {
     position: absolute;
     inset: 0;
-    border: 1.5px solid var(--violet);
-    transform: translate(5.238%, -3%);
-    animation: outline-drift 8s ease-in-out infinite;
+    border: 1.5px solid var(--colour);
+    transform: translate(calc(var(--step) * 2.8%), calc(var(--step) * -1.9%));
+    animation: arch-drift 8s ease-in-out calc(var(--step) * -0.6s) infinite;
   }
   @media (min-width: 1000px) {
     .portrait {
       width: 100%;
       max-width: 420px;
     }
-    .outline {
-      display: block;
+    .arched {
+      left: 0;
     }
   }
-  @keyframes outline-drift {
-    50% { translate: 10px -10px; }
+  @keyframes arch-drift {
+    50% { translate: calc(var(--step) * 3px) calc(var(--step) * -3px); }
   }
 </style>

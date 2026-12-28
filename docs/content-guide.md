@@ -53,6 +53,7 @@ Pills, tags, filters and lists all follow. If there is a new official link, add 
 ## Add or change a picture
 
 1. Put the file next to the text it belongs to. Portraits and award photos go in `src/assets/`.
+   The portrait sits in an arch 7 wide by 10 tall, so crop it that way first, with the face in the upper third.
 2. In text, write `![What the picture shows](./diagram.png)`.
 3. Always describe the picture. Screen readers read that description.
 

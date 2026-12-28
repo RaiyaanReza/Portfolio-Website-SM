@@ -18,7 +18,7 @@ const links = site.links.filter((link) => link.url);
   <PageHeader kicker={about.kicker} title={about.title} />
 
   <section class="bio container" aria-label="About Sanjana">
-    <div class="picture"><Portrait outline={false} /></div>
+    <div class="picture"><Portrait arches={false} /></div>
     <div class="words">
       {about.bio.map((paragraph) => <p class="paragraph">{paragraph}</p>)}
       <div class="box">
