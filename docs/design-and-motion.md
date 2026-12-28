@@ -37,7 +37,7 @@ Tablet width has no design. It is adapted during the build and checked at 768 an
 | line | white 14% | #1D1433 12% | Borders |
 | bar-muted | #766A99 | #8F87A6 | Baseline bars in charts |
 
-Glow, dot-grid and portrait colours are in the Figma variables.
+Glow, dot-grid and portrait colours are in the Figma variables. In Figma the two colour modes are called Night (dark) and Paper (light).
 
 ## Type
 
@@ -59,6 +59,8 @@ Glow, dot-grid and portrait colours are in the Figma variables.
 ## Components in Figma
 
 Brand mark, button, topic chip, status pill, navbar, theme switch, footer, paper card, research map, five figures and five demos.
+
+Each paper card shows a small figure of the paper's idea. A new paper can bring its own, or gets a default one in its thread colour.
 
 ## Motion rules
 

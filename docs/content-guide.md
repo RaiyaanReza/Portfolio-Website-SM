@@ -25,6 +25,8 @@ The field names below are the proposed shape. They are fixed in phase 3 of the [
 3. Keep `draft: true` until it is ready, then set it to `false`.
 4. Save to GitHub.
 
+The picture on the card is optional. Put a drawing next to the text and name it in `figure`. Without one, the card gets a simple picture in its thread colour.
+
 The paper appears by itself on the Research page, under its thread on Home and the research map, in the filters and in the "Next" links.
 
 ## Change a paper's status
@@ -63,7 +65,7 @@ links:
 
 ## "Try it" demos
 
-A paper can reuse one of five demo types with its own words and numbers.
+A paper can reuse one of five demo types with its own words and numbers. Add a `tryIt` block and name the type.
 
 | Type | Used by | What the visitor does |
 |---|---|---|

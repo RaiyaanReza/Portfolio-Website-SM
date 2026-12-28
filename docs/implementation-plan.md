@@ -11,7 +11,7 @@ A portfolio that a PhD reviewer or a hiring manager understands in a few minutes
 - A new paper takes one new folder with one file. It then shows on Home, Research, the research map, the filters and its own page.
 - Changing a paper's status takes a few lines in that file.
 - A wrong status or a missing field stops the build, and the live site stays as it was.
-- All nine pages match the approved design in dark and light at 390 and 1440 px, and hold up at every width from 360 px.
+- All nine pages match the Figma design in dark and light at 390 and 1440 px, and hold up at every width from 360 px.
 - Pages score 95 or more in Lighthouse on a phone (a target, measured before launch).
 - Text can be read with JavaScript off, and all controls work from a keyboard.
 
