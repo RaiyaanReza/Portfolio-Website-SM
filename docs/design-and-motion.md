@@ -106,4 +106,4 @@ These are the usual signs of a site made from a template.
 
 ## Ideas for later
 
-A shader background, or a small Rive drawing for each paper. Either can be added to one component without changing the rest.
+A shader background, or a small animated drawing for each paper. Either can be added to one component without changing the rest.

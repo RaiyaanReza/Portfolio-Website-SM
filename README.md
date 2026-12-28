@@ -14,6 +14,6 @@ A research portfolio: nine pages, dark and light themes, and five paper explaine
 | [How to update content](docs/content-guide.md) | Add a paper, change its status, add a picture, a page or a post |
 | [Design and motion](docs/design-and-motion.md) | Colours, type, components and every animation |
 | [Page copy](docs/page-copy.md) | The words on all nine pages |
-| [Publishing](docs/publishing.md) | Hosting, domain and the launch checklist |
+| [Publishing](docs/publishing.md) | Free hosting on GitHub Pages and the move to Sanjana's account |
 
 Design file: [Portfolio Website Maria in Figma](https://www.figma.com/design/vXavaMY97RIf5IdWqNYBcq)

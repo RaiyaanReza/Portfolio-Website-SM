@@ -50,7 +50,7 @@ The five paper folders will be `trace-bn`, `retrieval-study`, `beyond-chunking`,
 | `package.json`, lock file, `.nvmrc` | Tools and their pinned versions |
 | `astro.config.mjs`, `tsconfig.json` | Project settings |
 | `src/content.config.ts` | The rules every content file must follow |
-| `.pages.yml` | Optional web editor setup |
+| `.github/workflows/publish.yml` | Publishes the site from Sanjana's repository |
 
 ## Naming
 

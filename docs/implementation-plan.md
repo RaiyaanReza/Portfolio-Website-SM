@@ -1,6 +1,6 @@
 # Implementation plan
 
-Written 28 December 2026. No site code exists yet.
+Updated 28 December 2026. No site code exists yet. Everything in this plan is free.
 
 ## Goal
 
@@ -36,46 +36,31 @@ Rules check              (a wrong value stops here)
         |
 Astro builds pages       (plain HTML, CSS, a little JavaScript)
         |
-Host publishes them      (only if the build passed)
+GitHub Pages publishes   (only if the build passed)
 ```
 
 ## Phases
 
-Each phase ends with something you can open and review. Work happens on a branch and reaches `main` only after your OK.
+Each phase ends with screenshots for you to review. Work happens on a branch and reaches `main` only after your OK.
 
 | Phase | What is built | Done when |
 |---|---|---|
-| 1. Setup | Astro project, Node version, TypeScript, Prettier, colour and type settings, fonts, base page. The theme is picked before the page is drawn, so it never flashes. | A styled empty page builds, with a preview link if hosting is connected |
-| 2. Frame | Navbar, mobile menu, theme switch, footer, living background | Matches Figma in both themes at 390 and 1440 px, and holds up at 768 px |
-| 3. Content | Rules for every content type, data files, all current content from [page copy](page-copy.md) | A misspelled status or a missing field stops the build with a clear message |
-| 4. Research | Research page with map and filters, paper page layout, five paper pages | The six pages match the design and their links work |
-| 5. Other pages | Home, Experience, About | All nine pages are in place and every internal link works |
-| 6. Motion and demos | Page-to-page title movement, theme circle, map and filter movement, reading switch, five demos, scroll effects | Every row of the [motion catalogue](design-and-motion.md#motion-catalogue) works, also with reduced motion |
-| 7. Room to grow | Writing, extra pages, sitemap, RSS, link preview pictures, not-found page, optional web editor | A test post and a test page publish from one file each, then are removed |
-| 8. Launch | Checks in [publishing](publishing.md), cleaned CV, domain | The launch checklist passes |
-
-Basic hover, press and menu movement is built with each part. Phase 6 adds the signature effects.
+| 1. Frame | Astro project, colours, fonts, navbar, mobile menu, theme switch, footer, living background | It matches Figma in both themes |
+| 2. Research | Content files and their rules, the words from [page copy](page-copy.md), Research page, five paper pages | A misspelled status stops the build, and the six pages match the design |
+| 3. Other pages | Home, Experience, About | All nine pages are in place |
+| 4. Motion and demos | Everything in the [motion catalogue](design-and-motion.md#motion-catalogue), including the five demos | Each effect works, also with reduced motion |
+| 5. Finish | Writing and extra pages, sitemap, link previews, not-found page, the publish step, the checks in [publishing](publishing.md) | It is ready to copy to Sanjana's account |
 
 ## How each phase is checked
 
 - Type and content check, then a full build.
 - Screenshots at 390, 768 and 1440 px, dark and light, compared with Figma where a design exists.
 - A keyboard pass and a reduced-motion pass.
-- An internal link check.
+- Every internal link opens.
 
-## Needed from Sanjana and Raiyan
+## Still to come
 
-None of these blocks the start. An empty section stays hidden on the live site.
-
-- Her part in each paper, two or three lines each
-- A line on each teaching role and on the AI Dojo
-- A portrait, and photos or certificates for the awards
-- A CV file without phone number, gender, nationality or referees' details
-- The right LinkedIn address and a personal email
-- The other four parts of the tutoring example
-- PhD area, intake and the job titles she wants
-- Confirmation of the headline
-- A check of the five citation lines against the official records
+Some text and pictures are not ready yet. None of it blocks the build, and an empty section stays hidden on the live site.
 
 ## Risks
 
@@ -85,10 +70,8 @@ None of these blocks the start. An empty section stays hidden on the live site.
 | Page-to-page transitions are new in browsers | Older browsers load the next page normally |
 | Astro releases major versions often | Versions are pinned and upgraded only on purpose |
 | Design changes during the build | Colours and type are shared settings, so many changes are one line |
-| The web editor may not suit the paper files | Tested in phase 7; editing files on GitHub always works |
 
-## To confirm before phase 1
+## Decisions
 
-1. Astro in place of Next.js.
-2. Plain CSS in place of Tailwind.
-3. Whether this is paid work. It decides the host terms ([publishing](publishing.md)).
+- Astro in place of the Next.js suggested at first, and plain CSS in place of Tailwind.
+- GitHub Pages from Sanjana's account. Nothing paid.

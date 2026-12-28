@@ -1,8 +1,8 @@
 # How to update content
 
-This is how updating will work once the site is built. Every change is a file saved to GitHub. The host then rebuilds the site on its own.
+This is how updating will work once the site is built. Every change is a file saved to GitHub, and GitHub then rebuilds and publishes the site.
 
-The field names below are the proposed shape. They are fixed in phase 3 of the [plan](implementation-plan.md), and this guide is updated to match.
+The field names below are the proposed shape. They are fixed in phase 2 of the [plan](implementation-plan.md), and this guide is updated to match.
 
 ## Where each thing lives
 
@@ -93,13 +93,13 @@ Add an entry to `src/data/threads.yaml` with a name, question, methods and colou
 
 Set `draft: true` in that file.
 
-## Edit from the browser (optional)
+## Edit from the browser
 
-[Pages CMS](https://pagescms.org) shows forms for these files and saves each change to GitHub. To use it, the repository owner signs in with GitHub and gives it access to this repository. The files stay ordinary text, so you can stop using it at any time. It is set up and tested in phase 7.
+Open the file on GitHub, press the pencil button, change it and commit to `main`. Nothing needs installing.
 
 ## If the build fails
 
-The live site stays as it was. The host shows a message naming the file and the field, for example:
+The live site stays as it was. The Actions tab on GitHub shows a message naming the file and the field, for example:
 
 ```
 papers → sample data does not match collection schema.

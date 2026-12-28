@@ -8,6 +8,7 @@ Versions and browser support checked on 28 December 2026.
 - Keep working for years with little upkeep. This is a portfolio, not a product with heavy traffic.
 - Allow any kind of animation, now or later.
 - Feel carefully made: quick, smooth and usable by everyone.
+- Cost nothing to build, host and run.
 
 ## The choice
 
@@ -24,9 +25,8 @@ Versions and browser support checked on 28 December 2026.
 | Fonts | Preahvihear, Plus Jakarta Sans, IBM Plex Mono, served by the site | No requests to font services. |
 | Node | 26 LTS | Supported until April 2029. Node 22 ends in April 2027. |
 | Package manager | npm | Comes with Node. |
-| Checks | `astro check`, Prettier, an internal link check, Playwright screenshots | Enough for a site this size. |
-| Hosting | Cloudflare (recommended) or Vercel | See [Publishing](publishing.md). |
-| Editing without code (optional) | Pages CMS | Web forms that save into this repository. |
+| Checks | `astro check` and the build | Mistakes are caught before they go live. |
+| Hosting | GitHub Pages | Free and part of GitHub. See [Publishing](publishing.md). |
 
 ## Motion without an animation library
 
@@ -43,7 +43,7 @@ Browsers can now do what used to need a library.
 
 Older browsers show the same content without the effect.
 
-If an effect needs more (a WebGL background, a Rive or Lottie drawing, 3D, or a React component using Motion or GSAP), Astro can load it for that one component. The rest of the site does not change.
+If an effect needs more (a WebGL background, a Lottie drawing, 3D, or a React component using Motion or GSAP), Astro can load it for that one component. The rest of the site does not change.
 
 ## Why Astro
 
@@ -58,7 +58,7 @@ Next.js was suggested first. After weighing the needs above, Astro fits better.
 
 React knowledge still applies, because React components work inside Astro.
 
-## Costs of this choice
+## Downsides of this choice
 
 - Astro releases major versions often (version 6 in March 2026, version 7 in June 2026). Versions are pinned, so nothing changes until someone upgrades on purpose.
 - Page-to-page transitions are very new. Older browsers simply load the next page.
@@ -77,7 +77,9 @@ React knowledge still applies, because React components work inside Astro.
 - A UI framework or an animation library, until an effect truly needs one
 - Tailwind (it can be added later)
 - A contact form (the site shows an email address to copy)
-- Visitor counting (the host can add a privacy-friendly one later)
+- Visitor counting
+- A web editor service (GitHub's own editor is enough)
+- A bought domain
 - A language switch (the design has no Bangla script)
 
 ## Tried before choosing

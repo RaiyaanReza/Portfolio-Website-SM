@@ -1,38 +1,34 @@
 # Publishing
 
-## Choosing a host
+The finished site is published with GitHub Pages from Sanjana's GitHub account. It costs nothing.
 
-The built site is plain files, so any static host works and you can move later.
+- Address: `https://sanjanamaria.github.io`
+- Repository: `SanjanaMaria.github.io`, in her account, public (a free account publishes only from public repositories)
+- Publishing: GitHub builds and publishes every change to `main`
 
-| Host | Cost for this site | Note |
-|---|---|---|
-| Cloudflare (Workers static assets) | Free. Static requests are unlimited, with 3,000 build minutes a month | Recommended. A private repository is fine. No non-commercial rule was found for the free plan |
-| Vercel | Free on the Hobby plan | Hobby is for non-commercial personal use only. Being paid to build the site counts as commercial use and needs a paid plan |
-| GitHub Pages | Free only for a public repository | A private repository needs a paid GitHub plan |
+## Copy the finished site to her account
 
-Checked 28 December 2026. Read the current terms before launch, starting with [Vercel's fair use rule](https://vercel.com/docs/limits/fair-use-guidelines).
+1. She creates an empty repository named exactly `SanjanaMaria.github.io`, public, without a README. She can do the next step herself or add Raiyan as a collaborator.
+2. Copy the `main` branch into it:
 
-## Steps only the account owner can do
+   ```sh
+   git clone https://github.com/RaiyaanReza/Portfolio-Website-SM.git
+   cd Portfolio-Website-SM
+   git push https://github.com/SanjanaMaria/SanjanaMaria.github.io.git main
+   ```
 
-1. Create the host account.
-2. Connect this repository. This gives the host access to it.
-3. Buy a domain, if wanted, and point it at the host.
+3. In her repository, open Settings, then Pages, and set Source to GitHub Actions.
+4. Open the Actions tab and run the publish workflow once.
 
-After step 2, every push gets a preview link and every merge into `main` goes live.
+After that, make changes in her repository only, so there is one copy to keep up to date.
 
-## Domain and ownership
+Anyone can read a public repository, including old versions of its files. Only put in what is fine to be public.
 
-A domain of your own keeps the address the same if the host changes. It is best if the domain and the host account are in Sanjana's name, so the site stays hers.
+## Before it goes live
 
-## Launch checklist
-
-- [ ] CV: "Al Samurai" reads "AI Samurai", and "Degital" reads "Digital"
-- [ ] CV: the KrishokTech entry shows its arXiv number once, and its link has no `utm_source=chatgpt.com`
 - [ ] The CV for download has no phone number, gender, nationality or referees' details
-- [ ] The current site's résumé PDF, which shows referees' contact details, is taken down
-- [ ] The retrieval study's data page is public (then add its Data button), or stays off
 - [ ] No "To add" or bracketed text on any page
-- [ ] Every link clicked
-- [ ] Citation lines checked against the official records
-- [ ] Both themes checked on a real phone
+- [ ] Every link opens
+- [ ] Citation lines match the official records
+- [ ] Both themes look right on a real phone
 - [ ] Lighthouse run on Home and one paper page
