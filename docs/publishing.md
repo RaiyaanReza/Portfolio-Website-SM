@@ -2,19 +2,19 @@
 
 The finished site is published with GitHub Pages from Sanjana's GitHub account. It costs nothing.
 
-- Address: `https://sanjanamaria.github.io`
-- Repository: `SanjanaMaria.github.io`, in her account, public (a free account publishes only from public repositories)
+- Address: `https://i-am-sanjana-maria.github.io`
+- Repository: `i-am-sanjana-maria.github.io`, in her account, public (a free account publishes only from public repositories)
 - Publishing: GitHub builds and publishes every change to `main`
 
 ## Copy the finished site to her account
 
-1. She creates an empty repository named exactly `SanjanaMaria.github.io`, public, without a README. She can do the next step herself or add Raiyan as a collaborator.
+1. She creates an empty repository named exactly `i-am-sanjana-maria.github.io`, public, without a README. She can do the next step herself or add Raiyan as a collaborator.
 2. Copy the `main` branch into it:
 
    ```sh
    git clone https://github.com/RaiyaanReza/Portfolio-Website-SM.git
    cd Portfolio-Website-SM
-   git push https://github.com/SanjanaMaria/SanjanaMaria.github.io.git main
+   git push https://github.com/i-am-sanjana-maria/i-am-sanjana-maria.github.io.git main
    ```
 
 3. In her repository, open Settings, then Pages, and set Source to GitHub Actions.

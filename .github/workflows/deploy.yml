@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     # Runs only in the public copy. GitHub Pages is not set up in the private repository.
-    if: github.repository == 'SanjanaMaria/SanjanaMaria.github.io'
+    if: github.repository == 'i-am-sanjana-maria/i-am-sanjana-maria.github.io'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
