@@ -67,7 +67,7 @@ const fan = (count: number) => {
                 <li>
                   <a href={`/research/${paper.id}/`}>
                     <span class="title">
-                      <span class="short">{paper.data.shortName}</span>
+                      <span class="short" data-paper-title>{paper.data.shortName}</span>
                       <span class="arrow" aria-hidden="true">
                         →
                       </span>
@@ -339,6 +339,30 @@ const fan = (count: number) => {
     }
     research-map[data-picked] .lane:not([data-on]) {
       opacity: 0.35;
+    }
+    /* The picked thread draws its line: to the methods first, then on to the papers. */
+    .lane[data-on] .straight {
+      transform-origin: left;
+      animation: map-wipe var(--medium) var(--ease-out) both;
+    }
+    .lane[data-on] .fan {
+      animation: map-reveal var(--slow) var(--ease-out) 200ms both;
+    }
+    .lane[data-on] a {
+      border-color: var(--colour);
+    }
+  }
+  @keyframes map-wipe {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes map-reveal {
+    from {
+      clip-path: inset(-6px 100% -6px 0);
+    }
+    to {
+      clip-path: inset(-6px 0 -6px 0);
     }
   }
   @media (min-width: 1200px) {

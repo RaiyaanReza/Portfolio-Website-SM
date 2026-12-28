@@ -14,7 +14,7 @@ const links = site.links.filter((link) => link.url);
     <ul class="links">
       {links.map((link) => (
         <li>
-          <a href={link.url}>{link.label}</a>
+          <a class="draw" href={link.url}>{link.label}</a>
         </li>
       ))}
     </ul>
@@ -63,11 +63,6 @@ const links = site.links.filter((link) => link.url);
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 20px;
-    text-decoration: none;
-  }
-  .links a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   .fine {
     padding: 12px 4px 24px;

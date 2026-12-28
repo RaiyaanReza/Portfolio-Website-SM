@@ -59,6 +59,16 @@ const { id, labels, name } = Astro.props;
   :global(html.js) .tabs :global([role='tabpanel']:not([data-active])) {
     display: none;
   }
+  /* After a tap the panel that opens settles in. */
+  .tabs[data-used] :global([role='tabpanel'][data-active]) {
+    animation: panel-in var(--medium) var(--ease-out);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
   /* Says which panel is which when there are no chips. */
   :global(html.js) .tabs :global(.without-js) {
     display: none;

@@ -124,6 +124,15 @@ const width = (value: string) => Math.round((Number.parseFloat(value) / top) * 1
     height: 14px;
     border-radius: 4px;
     background: var(--amber);
+    transform-origin: left;
+  }
+  :global(demo-tabs[data-used] [data-active]) .bar {
+    animation: versions-grow var(--slow) var(--ease-out);
+  }
+  @keyframes versions-grow {
+    from {
+      scale: 0 1;
+    }
   }
   .note {
     color: var(--text-secondary);

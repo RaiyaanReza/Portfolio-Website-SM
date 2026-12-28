@@ -20,7 +20,7 @@ const meta = [thread.name, statusLabel[data.status], data.venueShort, place].fil
   </div>
   <div class="text">
     <p class="meta mono"><span class="dot" aria-hidden="true"></span>{meta}</p>
-    <h3><a href={`/research/${paper.id}/`}>{data.headline}</a></h3>
+    <h3><a href={`/research/${paper.id}/`}><span data-paper-title>{data.headline}</span></a></h3>
     <p class="one">{data.oneLine}</p>
     <p class="by">
       <span class="full">{data.title}</span>

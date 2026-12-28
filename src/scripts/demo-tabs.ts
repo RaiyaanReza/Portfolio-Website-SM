@@ -5,6 +5,8 @@ class DemoTabs extends HTMLElement {
     const panels = [...this.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
 
     const select = (index: number) => {
+      // From the first tap on, a panel that opens does so with a little movement.
+      this.setAttribute('data-used', '');
       tabs.forEach((tab, i) => {
         tab.setAttribute('aria-selected', String(i === index));
         tab.tabIndex = i === index ? 0 : -1;

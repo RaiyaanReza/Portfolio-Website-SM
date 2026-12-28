@@ -32,7 +32,7 @@ const glow = { rose: 656, teal: 528, amber: 512, violet: 624 }[thread.colour];
       <span class="dot" aria-hidden="true"></span>
       {[thread.name, statusLabel[data.status], data.venue].join(' · ')}
     </p>
-    <h1>{data.headline}</h1>
+    <h1 data-paper-heading>{data.headline}</h1>
     <p class="full">
       {paperLink ? <a href={paperLink.url}>{data.title}&nbsp;&nbsp;↗</a> : data.title}
     </p>
@@ -88,6 +88,7 @@ const glow = { rose: 656, teal: 528, amber: 512, violet: 624 }[thread.colour];
   h1 {
     font-size: 2.125rem; /* 34px */
     line-height: 44px;
+    view-transition-name: paper-title;
   }
   .full {
     color: var(--text-secondary);

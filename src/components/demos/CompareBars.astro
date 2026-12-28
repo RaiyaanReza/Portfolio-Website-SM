@@ -66,6 +66,15 @@ const colour = (bar: (typeof demo.bars)[number]) => (bar.colour === 'violet' ? '
     width: 110px;
     border-radius: 6px;
     background: var(--bar);
+    transform-origin: bottom;
+  }
+  :global(demo-tabs[data-used] [data-active]) .bar {
+    animation: compare-rise var(--slow) var(--ease-out);
+  }
+  @keyframes compare-rise {
+    from {
+      scale: 1 0;
+    }
   }
   .name,
   .note {

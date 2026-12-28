@@ -84,7 +84,7 @@ Each paper card shows a small figure of the paper's idea. A new paper can bring 
 | Cards glide to their new places | Research filters | View transition | Instant |
 | Extra sections fold away and your reading place is kept | "1 min / Full story" | CSS grid transition | Instant |
 | Progress bar, and the current section marked in "On this page" | Paper pages | Scroll-driven animation and a small script | Static list |
-| Bars grow from zero as results come into view | Paper pages | Scroll-driven animation | Full bars |
+| Bars grow from zero once, when the results come into view | Paper pages | A small script and CSS | Full bars |
 | Five demos that answer each tap | Paper pages | Web components and CSS | First state shown as text |
 | Menu slides in and links follow one by one | Phone | `dialog` and `@starting-style` | Plain open |
 | Button confirms "Copied" | Citation and email | Clipboard | Text can be selected |

@@ -32,6 +32,7 @@ const { choices, total } = Astro.props;
   const status = document.querySelector<HTMLElement>('[data-filter-status]');
 
   const values = [...(buttons ?? [])].map((button) => button.dataset.filter);
+  const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function show(value: string) {
     let shown = 0;
@@ -44,7 +45,25 @@ const { choices, total } = Astro.props;
     if (status) status.textContent = `${shown} of ${status.dataset.total} papers shown`;
   }
 
-  buttons?.forEach((button) => button.addEventListener('click', () => show(button.dataset.filter ?? 'all')));
+  // The cards that stay glide to their new places; the others fade out or in.
+  let latest = 0;
+  function glide(value: string) {
+    if (!document.startViewTransition || lessMotion.matches) return show(value);
+    const root = document.documentElement;
+    const run = ++latest;
+    // Each card is named only while it moves, so that it travels on its own.
+    papers.forEach((paper, i) => (paper.style.viewTransitionName = `paper-card-${i}`));
+    root.classList.add('filtering');
+    document
+      .startViewTransition(() => show(value))
+      .finished.finally(() => {
+        if (run !== latest) return; // a newer choice is still moving
+        papers.forEach((paper) => (paper.style.viewTransitionName = ''));
+        root.classList.remove('filtering');
+      });
+  }
+
+  buttons?.forEach((button) => button.addEventListener('click', () => glide(button.dataset.filter ?? 'all')));
 
   // A link such as /research/#preprint opens the page already filtered.
   const fromAddress = () => {

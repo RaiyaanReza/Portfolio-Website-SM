@@ -11,23 +11,30 @@ const { id, title, full = false } = Astro.props;
 ---
 
 <section id={id} aria-labelledby={`${id}-title`} data-full={full ? '' : undefined} data-section>
-  <h2 id={`${id}-title`}>{title}</h2>
-  <slot />
+  <div class="inner">
+    <h2 id={`${id}-title`}>{title}</h2>
+    <slot />
+  </div>
 </section>
 
 <style>
+  /* One row holding one box, so that the row can fold to nothing (see PaperLayout). */
   section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: 24px;
+  }
+  .inner {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    scroll-margin-top: 24px;
   }
   h2 {
     font-size: 1.75rem; /* 28px */
     line-height: 38px;
   }
   @media (min-width: 900px) {
-    section {
+    .inner {
       gap: 22px;
     }
     h2 {

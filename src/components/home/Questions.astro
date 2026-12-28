@@ -23,7 +23,7 @@ const papers = await getPapers();
                 <li>
                   <a href={`/research/${paper.id}/`}>
                     <span class="title">
-                      <span class="short">{paper.data.shortName}</span>{'\u00a0'}<span aria-hidden="true">→</span>
+                      <span class="short" data-paper-title>{paper.data.shortName}</span>{'\u00a0'}<span aria-hidden="true">→</span>
                     </span>
                     <span class="mono status">{statusLabel[paper.data.status]}</span>
                   </a>
@@ -51,11 +51,17 @@ const papers = await getPapers();
     border-radius: 20px;
     background: var(--card);
   }
+  /* A short line in the thread's colour that runs the width of the card on hover. */
   .bar {
     width: 48px;
     height: 4px;
     border-radius: 2px;
     background: var(--colour);
+    transition: width var(--medium) var(--ease-out);
+  }
+  .card:hover .bar,
+  .card:focus-within .bar {
+    width: 100%;
   }
   .thread {
     color: var(--colour);

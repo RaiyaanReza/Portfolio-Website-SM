@@ -121,10 +121,15 @@ svg {
   font-weight: 500;
   line-height: 20px;
   cursor: pointer;
-  transition: background-color var(--fast);
+  transition:
+    background-color var(--fast),
+    scale var(--fast) var(--ease-out);
 }
 .choice:hover {
   border-color: var(--violet);
+}
+.choice:active {
+  scale: 0.97;
 }
 .choice[aria-pressed='true'],
 .choice[aria-selected='true'] {
@@ -138,6 +143,46 @@ html:not(.js) [data-needs-js] {
   display: none !important;
 }
 
+/* A text link whose underline draws itself on hover and focus. */
+.draw {
+  /* Room for the line, taken back so that nothing below moves. */
+  padding-bottom: 2px;
+  margin-bottom: -2px;
+  background: linear-gradient(currentColor 0 0) left bottom / 0 1.5px no-repeat;
+  text-decoration: none;
+  transition:
+    background-size var(--medium) var(--ease-out),
+    color var(--fast);
+}
+.draw:hover,
+.draw:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/*
+ * How the move from one page to the next looks. The rule that switches it on
+ * is in BaseLayout, so that the browser reads it in time.
+ */
+::view-transition-group(*) {
+  animation-duration: var(--slow);
+  animation-timing-function: var(--ease-out);
+}
+/* The page behind changes sooner than the title lands, so two pages are not seen at once for long. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--medium);
+}
+/* Filtering the papers is a smaller change, so it is quicker. */
+.filtering::view-transition-group(*) {
+  animation-duration: var(--medium);
+}
+/* Sized by height, so a short card title grows into the heading without stretching. */
+::view-transition-old(paper-title),
+::view-transition-new(paper-title) {
+  width: auto;
+  height: 100%;
+}
+
 /*
  * The new theme grows out of the sun and moon button.
  * Only while switching, so later page transitions keep their own motion.
@@ -146,6 +191,10 @@ html:not(.js) [data-needs-js] {
 .theme-switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+/* The paper heading is named for page changes. Here the name would lift it out of the circle. */
+.theme-switching [data-paper-heading] {
+  view-transition-name: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

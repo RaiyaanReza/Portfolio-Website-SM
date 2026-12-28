@@ -24,7 +24,7 @@ const builds = await getBuilds();
             ))}
           </div>
           {build.story && (
-            <a class="story" href={build.story}>
+            <a class="story draw" href={build.story}>
               Read the story <span aria-hidden="true">→</span>
             </a>
           )}
@@ -71,11 +71,6 @@ const builds = await getBuilds();
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 20px;
-    text-decoration: none;
-  }
-  .story:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   @media (min-width: 900px) {
     .card {

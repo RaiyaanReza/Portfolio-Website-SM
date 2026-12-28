@@ -39,6 +39,7 @@ const sections = [
 
 <BaseLayout title={data.shortName} description={data.oneLine}>
   <article data-article data-reading="full" style={`--colour: ${thread.css}`}>
+    <div class="progress" aria-hidden="true"></div>
     <PaperHeader data={data} thread={thread} owner={fullName} />
 
     <div class="container body">
@@ -100,7 +101,9 @@ const sections = [
         {
           paper.body?.trim() && (
             <div class="extra" data-full>
-              <Content />
+              <div>
+                <Content />
+              </div>
             </div>
           )
         }
@@ -124,14 +127,85 @@ const sections = [
     padding-block: 32px 56px;
   }
   .content {
+    --gap: 52px;
     display: flex;
     flex-direction: column;
-    gap: 52px;
+    gap: var(--gap);
     min-width: 0;
   }
-  /* "1 min" keeps the summary, the citation and the way on. */
-  article[data-reading='short'] :global([data-full]) {
+
+  /*
+   * "1 min" keeps the summary, the citation and the way on, and folds the rest
+   * away. The negative margin takes back the gap above a folded part, and
+   * "visibility" keeps what is folded away out of the tab order.
+   */
+  .content > :global([data-full]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--medium) var(--ease-out),
+      margin-top var(--medium) var(--ease-out),
+      opacity var(--medium) var(--ease-out),
+      visibility var(--medium);
+  }
+  .content > :global([data-full] > *) {
+    min-height: 0;
+    /* "clip", not "hidden": the charts inside still follow the page's scrolling. */
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  article[data-reading='short'] .content > :global([data-full]) {
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--gap));
+    opacity: 0;
+    visibility: hidden;
+  }
+  article[data-reading='short'] :global(li[data-full]) {
     display: none;
+  }
+
+  /* How far down the paper you are. Only browsers that can tie it to scrolling show it. */
+  .progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 20;
+      height: 3px;
+      background: var(--colour);
+      transform-origin: left;
+      /* Stays empty on a screen tall enough to need no scrolling. */
+      scale: 0 1;
+      /* Written out one by one: the build would fold a short form into one that browsers reject. */
+      animation-name: progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  /* It moves only when the reader scrolls, so it stays when less motion is asked for. */
+  @media (prefers-reduced-motion: reduce) {
+    .progress {
+      animation-name: progress !important;
+      animation-duration: auto !important;
+      animation-timing-function: linear !important;
+      animation-fill-mode: both !important;
+      animation-timeline: scroll(root) !important;
+    }
   }
 
   .quote {
@@ -207,7 +281,7 @@ const sections = [
       padding-block: 24px 104px;
     }
     .content {
-      gap: 72px;
+      --gap: 72px;
     }
     .quote {
       font-family: var(--font-display);

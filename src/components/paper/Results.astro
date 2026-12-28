@@ -68,7 +68,7 @@ const width = (value: string, max: number) => `${((Number.parseFloat(value) / ma
 {
   chart && rows && (
     // The table above says the same in words, so screen readers skip the chart.
-    <div class="chart" aria-hidden="true">
+    <div class="chart" aria-hidden="true" data-chart>
       <ul class="legend">
         {series.map((name, i) => (
           <li>
@@ -101,6 +101,28 @@ const width = (value: string, max: number) => `${((Number.parseFloat(value) / ma
     </ul>
   )
 }
+
+<script>
+  // Bars grow from zero the first time their chart comes into view. Without a
+  // script, or when less motion is asked for, they are simply drawn in full.
+  const charts = document.querySelectorAll<HTMLElement>('[data-chart]');
+  if (charts.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (!isIntersecting) return;
+          target.setAttribute('data-grow', 'now');
+          watcher.unobserve(target);
+        });
+      },
+      { rootMargin: '0px 0px -20% 0px' },
+    );
+    charts.forEach((chart) => {
+      chart.setAttribute('data-grow', 'wait');
+      watcher.observe(chart);
+    });
+  }
+</script>
 
 <style>
   ul {
@@ -236,6 +258,25 @@ const width = (value: string, max: number) => `${((Number.parseFloat(value) / ma
     min-width: 2px;
     height: 12px;
     border-radius: 4px;
+    transform-origin: left;
+  }
+  .chart[data-grow='wait'] .bar {
+    scale: 0 1;
+  }
+  /* The bars of a group follow each other, so that they are read as a comparison. */
+  .chart[data-grow='now'] .bar {
+    animation: result-grow var(--slow) var(--ease-out) both;
+  }
+  .chart[data-grow='now'] .line + .line .bar {
+    animation-delay: 150ms;
+  }
+  .chart[data-grow='now'] .line + .line + .line .bar {
+    animation-delay: 300ms;
+  }
+  @keyframes result-grow {
+    from {
+      scale: 0 1;
+    }
   }
 
   .notes {

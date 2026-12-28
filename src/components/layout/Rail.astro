@@ -26,10 +26,13 @@ const { items } = Astro.props;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail] a')];
   const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
 
+  const article = document.querySelector<HTMLElement>('[data-article]');
+
   function mark() {
     // The last section whose top has passed the upper third of the screen.
     const line = window.innerHeight / 3;
-    const visible = sections.filter((section) => section.offsetParent !== null);
+    const short = article?.dataset.reading === 'short';
+    const visible = sections.filter((section) => !(short && section.hasAttribute('data-full')));
     let current = visible[0];
     for (const section of visible) if (section.getBoundingClientRect().top <= line) current = section;
     // At the very bottom the last section counts, even if it is short.
@@ -53,6 +56,8 @@ const { items } = Astro.props;
     window.addEventListener('scroll', later, { passive: true });
     window.addEventListener('resize', later);
     document.addEventListener('reading-change', later);
+    // Folding moves the sections, so look again once it has finished.
+    article?.addEventListener('transitionend', later);
     mark();
   }
 </script>

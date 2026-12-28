@@ -42,6 +42,18 @@ const address = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <style is:inline>
+      /*
+       * Pages fade into each other, and a paper's title travels between them.
+       * Visitors who ask for less motion get a plain page load. This sits in the
+       * page itself because the browser looks for it before stylesheet files arrive.
+       */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <script is:inline>
       // Set the theme before the first paint, so the page never flashes.
       {
@@ -53,6 +65,52 @@ const address = new URL(Astro.url.pathname, Astro.site);
         } catch {}
         const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         root.dataset.theme = dark ? 'dark' : 'light';
+      }
+    </script>
+    <script is:inline>
+      // A paper's title travels from the card you picked into the page heading, and back.
+      // The browser asks for this before the first paint, so it cannot be a bundled script.
+      {
+        const paperPath = (address) => {
+          if (!address) return null;
+          const url = new URL(address, location.href);
+          return url.origin === location.origin && /^\/research\/[^/]+\/$/.test(url.pathname) ? url.pathname : null;
+        };
+        const onScreen = (el) => {
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+        };
+        // The title that goes with a link to that paper, if it can be seen.
+        const titleFor = (path, picked) => {
+          for (const link of [picked, ...document.querySelectorAll(`a[href="${path}"]`)]) {
+            if (!link || link.pathname !== path) continue;
+            const title = link.querySelector('[data-paper-title]') || link.closest('[data-paper-title]');
+            if (title && onScreen(title)) return title;
+          }
+          return null;
+        };
+        const hand = (title, transition) => {
+          if (!title) return;
+          // Only one thing on a page may carry the name, so a paper's own heading gives it up.
+          const heading = document.querySelector('[data-paper-heading]');
+          if (heading) heading.style.viewTransitionName = 'none';
+          title.style.viewTransitionName = 'paper-title';
+          transition.finished.finally(() => {
+            title.style.viewTransitionName = '';
+            if (heading) heading.style.viewTransitionName = '';
+          });
+        };
+
+        let picked = null;
+        addEventListener('click', (event) => (picked = event.target.closest?.('a[href]') ?? null), true);
+        addEventListener('pageswap', (event) => {
+          const path = paperPath(event.activation?.entry?.url ?? picked?.href);
+          if (event.viewTransition && path) hand(titleFor(path, picked), event.viewTransition);
+        });
+        addEventListener('pagereveal', (event) => {
+          const path = paperPath(window.navigation?.activation?.from?.url ?? document.referrer);
+          if (event.viewTransition && path) hand(titleFor(path), event.viewTransition);
+        });
       }
     </script>
   </head>
