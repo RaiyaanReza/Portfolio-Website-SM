@@ -15,6 +15,19 @@ const parts = (line: string) => {
     ? { before: line, word: '', after: '' }
     : { before: line.slice(0, at), word: home.circled, after: line.slice(at + home.circled.length) };
 };
+
+/* The headline streams in word by word, so every word gets its place in the queue. */
+let count = 0;
+const queue = (text: string) =>
+  text
+    .split(/(\s+)/)
+    .filter(Boolean)
+    .map((part) => (/^\s+$/.test(part) ? { space: part } : { word: part, place: count++ }));
+const lines = home.headline.map((line) => {
+  const { before, word, after } = parts(line);
+  return { before: queue(before), circled: word ? { word, place: count++ } : null, after: queue(after) };
+});
+const last = count - 1;
 ---
 
 <section class="banner">
@@ -26,26 +39,41 @@ const parts = (line: string) => {
         <span class="name">{fullName}</span>{' '}
         <span class="headline">
           {
-            home.headline.map((line) => {
-              const { before, word, after } = parts(line);
-              return (
-                <span class="line">
-                  {before}
-                  {word && (
-                    <span class="circled">
-                      {word}
-                      <svg class="loop wide" viewBox="0 0 339 104" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M169.5 7.3C67.8 4.2 1.7 25 6.8 54.1C11.9 87.4 101.7 100.9 189.8 97.8C284.8 94.6 337.3 77 332.2 48.9C327.1 17.7 230.5 1 115.3 13.5" />
-                      </svg>
-                      <svg class="loop narrow" viewBox="0 0 189 61" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M118 2.41C36.29-4.04-2.63 17.71 1.56 35.15C7.83 61.32 104.39 63.81 156.92 53.84C203.62 41.38 195.83 12.72 137.46 5.25C110.22 2.41 75.2 4.56 55.74 8.85" />
-                      </svg>
+            lines.map(({ before, circled, after }) => (
+              <span class="line">
+                {before.map((part) =>
+                  'space' in part ? (
+                    part.space
+                  ) : (
+                    <span class:list={['token', { last: part.place === last }]} style={`--i: ${part.place}`}>
+                      <span class="w">{part.word}</span>
                     </span>
-                  )}
-                  {after}{' '}
-                </span>
-              );
-            })
+                  ),
+                )}
+                {circled && (
+                  <span class="circled" style={`--i: ${circled.place}`}>
+                    <span class:list={['token', { last: circled.place === last }]} style={`--i: ${circled.place}`}>
+                      <span class="w">{circled.word}</span>
+                    </span>
+                    <svg class="loop wide" viewBox="0 0 339 104" preserveAspectRatio="none" aria-hidden="true">
+                      <path pathLength="1" d="M169.5 7.3C67.8 4.2 1.7 25 6.8 54.1C11.9 87.4 101.7 100.9 189.8 97.8C284.8 94.6 337.3 77 332.2 48.9C327.1 17.7 230.5 1 115.3 13.5" />
+                    </svg>
+                    <svg class="loop narrow" viewBox="0 0 189 61" preserveAspectRatio="none" aria-hidden="true">
+                      <path pathLength="1" d="M118 2.41C36.29-4.04-2.63 17.71 1.56 35.15C7.83 61.32 104.39 63.81 156.92 53.84C203.62 41.38 195.83 12.72 137.46 5.25C110.22 2.41 75.2 4.56 55.74 8.85" />
+                    </svg>
+                  </span>
+                )}
+                {after.map((part) =>
+                  'space' in part ? (
+                    part.space
+                  ) : (
+                    <span class:list={['token', { last: part.place === last }]} style={`--i: ${part.place}`}>
+                      <span class="w">{part.word}</span>
+                    </span>
+                  ),
+                )}{' '}
+              </span>
+            ))
           }
         </span>
       </h1>
@@ -107,6 +135,8 @@ const parts = (line: string) => {
     line-height: 30px;
   }
   .headline {
+    --start: 0.25s;
+    --step: 0.17s;
     display: block;
     /* 44px on the phone frame, 76px on the desktop one. */
     font-size: clamp(2rem, 13.1cqw - 2px, 4.75rem);
@@ -129,11 +159,83 @@ const parts = (line: string) => {
     stroke: var(--rose);
     stroke-linecap: round;
   }
-  .loop path {
-    vector-effect: non-scaling-stroke;
+
+  /* Words arrive one after another, like text being generated. */
+  .token {
+    --at: calc(var(--start) + var(--i) * var(--step));
   }
+  .w {
+    position: relative;
+    animation: stream-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) var(--at) backwards;
+  }
+  /*
+   * A cursor follows the newest word, then leaves.
+   * It sits on the text baseline and takes no room, so nothing shifts.
+   */
+  .token::after {
+    content: '';
+    display: inline-block;
+    width: 0.05em;
+    height: 0.8em;
+    margin: 0 -0.11em 0 0.06em;
+    vertical-align: -0.08em;
+    border-radius: 1em;
+    background: var(--violet);
+    opacity: 0;
+    pointer-events: none;
+    animation: cursor-on var(--step) linear var(--at);
+  }
+  .token.last::after {
+    animation: cursor-leave 0.4s linear var(--at);
+  }
+  /* The loop is drawn by hand once the last word has landed. */
+  .loop path {
+    animation: draw-loop 0.75s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--start) + var(--i) * var(--step) + 0.32s) backwards;
+  }
+  @keyframes stream-in {
+    from {
+      top: 0.18em;
+      opacity: 0;
+      filter: blur(8px);
+    }
+  }
+  @keyframes cursor-on {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes cursor-leave {
+    0%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes draw-loop {
+    from {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    to {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  /* Both loops always exist, so turning a phone or tablet does not redraw them. */
   .wide {
-    display: none;
+    visibility: hidden;
+    top: -4.5%;
+    left: -9.3%;
+    width: 118.5%;
+    height: 110.4%;
+    stroke-width: 3;
   }
   .narrow {
     top: -1.8%;
@@ -162,6 +264,9 @@ const parts = (line: string) => {
   }
 
   @media (min-width: 700px) {
+    .narrow {
+      stroke-width: 1.7;
+    }
     .buttons {
       flex-direction: row;
       gap: 14px;
@@ -198,15 +303,10 @@ const parts = (line: string) => {
       grid-column: 3;
     }
     .wide {
-      display: block;
-      top: -4.5%;
-      left: -9.3%;
-      width: 118.5%;
-      height: 110.4%;
-      stroke-width: 3;
+      visibility: visible;
     }
     .narrow {
-      display: none;
+      visibility: hidden;
     }
   }
 </style>

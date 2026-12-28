@@ -75,6 +75,7 @@ Each paper card shows a small figure of the paper's idea. A new paper can bring 
 
 | Effect | Where | How | Without support |
 |---|---|---|---|
+| The headline streams in word by word behind a cursor, then the loop draws itself around "Bengali" | Home banner | CSS only | Shown complete |
 | Living background: drifting glows, a spotlight on the dot grid that follows the pointer, a research network with light pulses, light along three threads | All pages, strongest on Home | CSS and SVG; the pointer sets two CSS values | Still background |
 | A paper's title travels from its card into the page heading | Home and Research to a paper | Cross-document view transition | Normal page load |
 | The new theme spreads in a circle from the sun and moon button | Navbar | View transition | Instant switch |
