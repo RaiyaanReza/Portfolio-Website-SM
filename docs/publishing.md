@@ -10,7 +10,7 @@ The built site is plain files, so any static host works and you can move later.
 | Vercel | Free on the Hobby plan | Hobby is for non-commercial personal use only. Being paid to build the site counts as commercial use and needs a paid plan |
 | GitHub Pages | Free only for a public repository | A private repository needs a paid GitHub plan |
 
-Checked 28 December 2026. Read the current terms before launch.
+Checked 28 December 2026. Read the current terms before launch, starting with [Vercel's fair use rule](https://vercel.com/docs/limits/fair-use-guidelines).
 
 ## Steps only the account owner can do
 
