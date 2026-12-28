@@ -10,7 +10,7 @@ venueShort: arXiv
 year: 2027
 order: 6                        # place on the Research page
 draft: true                     # set to false when ready
-# figure: ./figure.svg          # picture on the card; without it a default is drawn
+# figure: list                  # card picture: list, bars, chunks, checks, circle or ./picture.svg
 
 authors:
   - Khan Raiyan Ibne Reza
@@ -38,10 +38,8 @@ howItWorks:
   - title: Third step
     text: What happens.
 
-# Optional: a small interactive demo. The types are listed in the content guide.
-# tryIt:
-#   kind: walkthrough
-#   data: {}
+# Optional: a small interactive demo. The content guide lists the five kinds.
+# Copy the whole "tryIt" block from a paper that has the kind you want.
 
 # Optional: a real example from the paper.
 # example:
@@ -54,6 +52,10 @@ results:
   rows:
     - label: Name of the measure
       values: ["0.0", "0.0"]
+# To draw the same numbers as bars, add under "results":
+#   chart:
+#     max: 100
+#     colours: [muted, thread]    # one for each column after the first
 # For big numbers instead of a table, use this shape:
 # results:
 #   tiles:

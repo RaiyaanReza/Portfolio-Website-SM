@@ -1,8 +1,8 @@
 # How to update content
 
-This is how updating will work once the site is built. Every change is a file saved to GitHub, and GitHub then rebuilds and publishes the site.
+Every change is a file saved to GitHub, and GitHub then rebuilds and publishes the site. The publish step arrives in phase 5 of the [plan](implementation-plan.md). Until then, `npm run build` runs the same check on your computer.
 
-The field names below are the proposed shape. They are fixed in phase 2 of the [plan](implementation-plan.md), and this guide is updated to match.
+Papers, research threads and the site details work today. The rest of the table below arrives with its pages in later phases.
 
 ## Where each thing lives
 
@@ -22,13 +22,19 @@ The field names below are the proposed shape. They are fixed in phase 2 of the [
 ## Add a paper
 
 1. Copy [the paper template](templates/paper.md) to `src/content/papers/<short-name>/index.md`.
-2. Fill in the fields. Delete any section you do not have yet; it is then not shown.
-3. Keep `draft: true` until it is ready, then set it to `false`.
+2. Fill in the fields. You may leave out `figure`, `tryIt`, `example`, `myPart` and the text at the bottom; what is left out is not shown. The build stops if a field it needs is missing.
+3. Keep `draft: true` until it is ready, then set it to `false`. Drafts show with `npm run dev` and never on the built site.
 4. Save to GitHub.
 
-The picture on the card is optional. Put a drawing next to the text and name it in `figure`. Without one, the card gets a simple picture in its thread colour.
+`thread` is the key of a thread in `src/data/threads.yaml`. `order` sets the place on the Research page.
 
-The paper appears by itself on the Research page, under its thread on Home and the research map, in the filters and in the "Next" links.
+The picture on the card is `list`, `bars`, `chunks`, `checks` or `circle`. To use your own, put it next to the text and write `figure: ./picture.svg`. With no `figure`, the card draws `list`.
+
+The paper appears by itself on the Research page, in the filters and in the "Next" links, and later under its thread on Home and the research map.
+
+### Quotes
+
+Put quotes around text that has a colon followed by a space, such as a paper title. In the one-line forms `[a, b]` and `{ label: Paper, url: ... }` a comma starts the next item, so quote any text there that has a comma.
 
 ## Change a paper's status
 
@@ -64,19 +70,32 @@ links:
     url: https://...
 ```
 
+The first link is the filled button.
+
+## Results
+
+Use big numbers, a table, or both.
+
+- Big numbers: `tiles`, a list of `number` and `text`.
+- A table: `columns` (the first names the rows) and `rows`, each with a `label` and one value for every column after the first. `caption` goes above it.
+- The same numbers as bars: add `chart` with `max` and `colours`, one colour for each value column (`muted`, `thread`, `violet`, `rose`, `teal` or `amber`). A row may set `chartLabel`, a shorter name, and `chartMax`, its own scale.
+- `notes`: short points under the results.
+
 ## "Try it" demos
 
-A paper can reuse one of five demo types with its own words and numbers. Add a `tryIt` block and name the type.
+A paper can reuse one of five demo types with its own words and numbers. Copy the `tryIt` block from the paper that uses the type, then change it. The build names any field that is missing or wrong.
 
-| Type | Used by | What the visitor does |
+| `kind` | Copy it from `src/content/papers/` | What the visitor does |
 |---|---|---|
-| `parts` | TRACE-BN | Opens one answer part by part |
-| `compare-bars` | Retrieval study | Switches the question language and the bars move |
-| `record-views` | Beyond Chunking | Sees one record stored three ways |
-| `walkthrough` | KrishokTech | Steps through a preset chat |
-| `versions` | ChitraMiti | Changes what the model sees and the scores change |
+| `parts` | `trace-bn` | Opens one answer part by part |
+| `compare-bars` | `retrieval-study` | Switches the question language and the bars change |
+| `record-views` | `beyond-chunking` | Sees one record stored three ways |
+| `walkthrough` | `krishoktech` | Steps through a preset chat |
+| `versions` | `chitramiti` | Changes what the model sees and the scores change |
 
-A new kind of demo is a new component in `src/components/demos/`.
+`versions` also needs a results table with three value columns: diagram only, both, description only. Its drawing is the circle problem, so a different drawing needs new code.
+
+A new kind of demo is a new component in `src/components/demos/` and its rules in `src/content.config.ts`.
 
 ## Add a blog post
 
@@ -88,7 +107,7 @@ Copy [the page template](templates/page.md) to `src/content/pages/<short-name>/i
 
 ## Add a research thread
 
-Add an entry to `src/data/threads.yaml` with a name, question, methods and colour. Add the colour for both themes in `src/styles/`.
+Add an entry to `src/data/threads.yaml` with `order`, `name`, `question`, `methods` and `colour`. The colours ready to use are `rose`, `teal`, `amber` and `violet`. A new colour needs a line in `src/styles/tokens.css` and in the list in `src/content.config.ts`.
 
 ## Hide something without deleting it
 
@@ -100,7 +119,7 @@ Open the file on GitHub, press the pencil button, change it and commit to `main`
 
 ## If the build fails
 
-The live site stays as it was. The Actions tab on GitHub shows a message naming the file and the field, for example:
+The live site stays as it was. The message names the file and the field. On GitHub it is in the Actions tab, for example:
 
 ```
 papers → sample data does not match collection schema.

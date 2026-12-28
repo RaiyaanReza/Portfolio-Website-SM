@@ -1,5 +1,6 @@
 ---
-import { getSite, threadColour } from '../../data/get-site';
+import { getSite } from '../../data/get-site';
+import { threadById } from '../../data/research';
 import Background from '../effects/Background.astro';
 import Button from '../ui/Button.astro';
 import StatusPill from '../ui/StatusPill.astro';
@@ -7,6 +8,9 @@ import TopicChip from '../ui/TopicChip.astro';
 import Portrait from './Portrait.astro';
 
 const { home, fullName } = await getSite();
+const topics = await Promise.all(
+  home.topics.map(async (topic) => ({ ...topic, colour: (await threadById(topic.thread, 'src/data/site.yaml')).css })),
+);
 
 /** Splits a headline line around the word that gets the hand-drawn loop. */
 const parts = (line: string) => {
@@ -89,9 +93,9 @@ const last = count - 1;
       </div>
       <ul class="topics">
         {
-          home.topics.map((topic) => (
+          topics.map((topic) => (
             <li>
-              <TopicChip colour={threadColour[topic.thread]}>{topic.label}</TopicChip>
+              <TopicChip colour={topic.colour}>{topic.label}</TopicChip>
             </li>
           ))
         }

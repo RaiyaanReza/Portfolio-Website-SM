@@ -1,0 +1,64 @@
+---
+/**
+ * One row of choices over the paper list: all, a thread, or a status. Only
+ * threads and statuses that some paper has are offered. Each list item to be
+ * filtered carries data-thread and data-status.
+ */
+interface Props {
+  choices: { value: string; label: string }[];
+  /** How many papers there are. */
+  total: number;
+}
+
+const { choices, total } = Astro.props;
+---
+
+<div class="filters" role="group" aria-label="Show papers" data-filters data-needs-js>
+  <button type="button" class="choice" data-filter="all" aria-pressed="true">All</button>
+  {
+    choices.map((choice) => (
+      <button type="button" class="choice" data-filter={choice.value} aria-pressed="false">
+        {choice.label}
+      </button>
+    ))
+  }
+</div>
+<p class="sr-only" aria-live="polite" data-filter-status data-total={total}></p>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-filters]');
+  const buttons = group?.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const papers = document.querySelectorAll<HTMLElement>('[data-paper]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  const values = [...(buttons ?? [])].map((button) => button.dataset.filter);
+
+  function show(value: string) {
+    let shown = 0;
+    papers.forEach((paper) => {
+      const match = value === 'all' || paper.dataset.thread === value || paper.dataset.status === value;
+      paper.hidden = !match;
+      if (match) shown++;
+    });
+    buttons?.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === value)));
+    if (status) status.textContent = `${shown} of ${status.dataset.total} papers shown`;
+  }
+
+  buttons?.forEach((button) => button.addEventListener('click', () => show(button.dataset.filter ?? 'all')));
+
+  // A link such as /research/#preprint opens the page already filtered.
+  const fromAddress = () => {
+    const value = location.hash.slice(1);
+    if (values.includes(value)) show(value);
+  };
+  window.addEventListener('hashchange', fromAddress);
+  fromAddress();
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

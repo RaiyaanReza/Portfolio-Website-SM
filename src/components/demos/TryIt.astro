@@ -1,0 +1,43 @@
+---
+/** The "Try it" card. Each kind of demo has its own component in this folder. */
+import type { Paper } from '../../data/research';
+import CompareBars from './CompareBars.astro';
+import Parts from './Parts.astro';
+import RecordViews from './RecordViews.astro';
+import Versions from './Versions.astro';
+import Walkthrough from './Walkthrough.astro';
+
+interface Props {
+  demo: NonNullable<Paper['data']['tryIt']>;
+  results: Paper['data']['results'];
+}
+
+const { demo, results } = Astro.props;
+---
+
+<div class="try">
+  <h3 class="mono">Try it · {demo.heading}</h3>
+  {demo.kind === 'parts' && <Parts demo={demo} />}
+  {demo.kind === 'compare-bars' && <CompareBars demo={demo} />}
+  {demo.kind === 'record-views' && <RecordViews demo={demo} />}
+  {demo.kind === 'walkthrough' && <Walkthrough demo={demo} />}
+  {demo.kind === 'versions' && <Versions demo={demo} results={results} />}
+</div>
+
+<style>
+  .try {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px 20px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+  }
+  h3 {
+    margin: 0;
+    color: var(--colour);
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+</style>

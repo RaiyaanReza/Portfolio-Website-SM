@@ -1,0 +1,54 @@
+---
+/**
+ * "1 min" leaves the summary, the citation and the next paper. "Full story" shows
+ * everything. Sections to hide carry data-full.
+ */
+---
+
+<div class="reading" role="group" aria-label="Reading length" data-needs-js>
+  <button type="button" data-length="short" aria-pressed="false">1 min</button>
+  <button type="button" data-length="full" aria-pressed="true">Full story</button>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-length]');
+  const article = document.querySelector<HTMLElement>('[data-article]');
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const length = button.dataset.length!;
+      if (!article) return;
+      article.dataset.reading = length;
+      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      document.dispatchEvent(new Event('reading-change'));
+    }),
+  );
+</script>
+
+<style>
+  .reading {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: var(--card);
+  }
+  button {
+    min-height: 38px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color var(--fast);
+  }
+  button[aria-pressed='true'] {
+    background: var(--violet);
+    color: var(--on-violet);
+  }
+</style>

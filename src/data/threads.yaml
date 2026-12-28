@@ -1,0 +1,21 @@
+# The research threads. Home, Research and the paper pages all read them.
+small-models:
+  order: 1
+  name: Small models
+  question: Can a model under 1B parameters tutor a learner offline?
+  methods: [LoRA, 4-bit]
+  colour: rose # rose, teal, amber or violet (see src/styles/tokens.css)
+
+grounded-retrieval:
+  order: 2
+  name: Grounded retrieval
+  question: Why does retrieval fail on everyday Bengali questions?
+  methods: [BM25, dense search, field-aware index, answer checks]
+  colour: teal
+
+visual-reasoning:
+  order: 3
+  name: Visual reasoning
+  question: Does a model read the diagram, or only the words?
+  methods: [Vision-language model tests]
+  colour: amber

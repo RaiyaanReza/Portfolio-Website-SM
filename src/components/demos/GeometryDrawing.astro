@@ -1,0 +1,48 @@
+---
+/** The circle and triangle of the textbook problem in the "versions" demo. */
+---
+
+<svg
+  viewBox="0 0 260 220"
+  fill="none"
+  role="img"
+  aria-label="A circle with centre O and points A, B and C on it. The angle at A is 50 degrees. The angle BOC is asked."
+>
+  <circle cx="130" cy="112" r="90" class="ring"></circle>
+  <path d="M114.4 23L61 169.6L130 111.6L199 169.6Z" class="triangle"></path>
+  <circle cx="130" cy="112" r="3" class="centre"></circle>
+  <text x="108" y="18">A</text>
+  <text x="48" y="184">B</text>
+  <text x="203" y="184">C</text>
+  <text x="134" y="108">O</text>
+  <text x="115" y="64" class="mark">50°</text>
+  <text x="126" y="142" class="mark">?</text>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+  }
+  .ring {
+    stroke: var(--text-secondary);
+    stroke-width: 1.5;
+  }
+  .triangle {
+    stroke: var(--amber);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .centre {
+    fill: var(--text);
+  }
+  text {
+    fill: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .mark {
+    fill: var(--amber);
+  }
+</style>

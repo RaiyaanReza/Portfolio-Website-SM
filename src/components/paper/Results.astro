@@ -1,0 +1,340 @@
+---
+/** The numbers of a paper: a table with its chart, or a set of large figures. */
+import type { Paper } from '../../data/research';
+
+interface Props {
+  results: Paper['data']['results'];
+}
+
+const { results } = Astro.props;
+const { columns, rows, chart, tiles, notes, caption } = results;
+const series = chart?.series ?? columns?.slice(1) ?? [];
+const colours = { muted: 'var(--bar-muted)', thread: 'var(--colour)', violet: 'var(--violet)', rose: 'var(--rose)', teal: 'var(--teal)', amber: 'var(--amber)' };
+const colour = (i: number) => colours[chart?.colours[i] ?? 'thread'];
+// The longest bar takes 70% of its line, which leaves room for the number.
+const width = (value: string, max: number) => `${((Number.parseFloat(value) / max) * 70).toFixed(2)}%`;
+---
+
+{caption && <p class="caption">{caption}</p>}
+
+{
+  tiles && (
+    <ul class="tiles">
+      {tiles.map((tile) => (
+        <li>
+          <span class="number">{tile.number}</span>
+          <span class="text">{tile.text}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  columns && rows && (
+    <div class="table">
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            {columns.map((column) => (
+              <th role="columnheader" scope="col" class="mono">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map((row) => (
+            <tr role="row">
+              <th role="rowheader" scope="row">
+                {row.label}
+              </th>
+              {row.values.map((value, i) => (
+                <td role="cell">
+                  <span class="column" aria-hidden="true">
+                    {columns[i + 1]}
+                  </span>
+                  <span class="value">{value}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+{
+  chart && rows && (
+    // The table above says the same in words, so screen readers skip the chart.
+    <div class="chart" aria-hidden="true">
+      <ul class="legend">
+        {series.map((name, i) => (
+          <li>
+            <span class="key" style={`background: ${colour(i)}`} />
+            {name}
+          </li>
+        ))}
+      </ul>
+      {rows.map((row) => (
+        <div class="group">
+          <p>{row.chartLabel ?? row.label}</p>
+          {row.values.map((value, i) => (
+            <div class="line">
+              <span class="bar" style={`width: ${width(value, row.chartMax ?? chart.max)}; background: ${colour(i)}`} />
+              <span class="mono">{value}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+{
+  notes && (
+    <ul class="notes">
+      {notes.map((note) => (
+        <li>{note}</li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .caption {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+
+  .tiles {
+    display: grid;
+    gap: 12px;
+  }
+  .tiles li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .number {
+    color: var(--colour);
+    font-family: var(--font-display);
+    font-size: 2.25rem; /* 36px */
+    line-height: 44px;
+  }
+  .text {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+
+  /* Small screens: each row of the table becomes a card. */
+  table {
+    display: block;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  tr {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  tbody th {
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+    text-align: left;
+  }
+  td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .column {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  .value {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .chart {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  .key {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 20px;
+  }
+  .bar {
+    flex: none;
+    min-width: 2px;
+    height: 12px;
+    border-radius: 4px;
+  }
+
+  .notes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .notes li {
+    position: relative;
+    padding-left: 20px;
+    line-height: 28px;
+  }
+  .notes li::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--colour);
+  }
+
+  @media (min-width: 700px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .tiles li {
+      padding: 22px;
+    }
+
+    .table {
+      padding: 6px 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--card);
+    }
+    table {
+      display: table;
+    }
+    thead {
+      position: static;
+      display: table-header-group;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+    tbody {
+      display: table-row-group;
+    }
+    tr {
+      display: table-row;
+      border: 0;
+      background: none;
+    }
+    th,
+    td {
+      display: table-cell;
+      padding: 13px 0;
+      vertical-align: middle;
+    }
+    thead th {
+      color: var(--text-secondary);
+      font-weight: 400;
+      text-align: right;
+      vertical-align: bottom;
+    }
+    thead th:first-child {
+      text-align: left;
+    }
+    thead th:not(:first-child),
+    td {
+      width: 150px;
+      padding-left: 16px;
+    }
+    tbody tr {
+      border-top: 1px solid var(--line);
+    }
+    tbody th {
+      font-size: 1.0625rem; /* 17px */
+      font-weight: 400;
+      line-height: 28px;
+    }
+    td {
+      text-align: right;
+    }
+    .column {
+      display: none;
+    }
+    .value {
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 28px;
+    }
+    .chart {
+      padding: 26px;
+    }
+  }
+</style>

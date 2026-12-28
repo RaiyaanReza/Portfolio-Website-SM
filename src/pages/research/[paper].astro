@@ -1,0 +1,14 @@
+---
+/** Makes one page for every paper folder in src/content/papers. */
+import { getPapers } from '../../data/research';
+import PaperLayout from '../../layouts/PaperLayout.astro';
+
+export async function getStaticPaths() {
+  const papers = await getPapers();
+  return papers.map((paper, i) => ({ params: { paper: paper.id }, props: { paper, next: papers[i + 1] } }));
+}
+
+const { paper, next } = Astro.props;
+---
+
+<PaperLayout paper={paper} next={next} />

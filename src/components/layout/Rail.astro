@@ -1,0 +1,105 @@
+---
+/** "On this page": the sections of a paper, with the one on screen marked. Wide screens only. */
+interface Props {
+  items: { id: string; label: string; full: boolean }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="rail" aria-label="On this page" data-rail>
+  <p class="mono">On this page</p>
+  <ul>
+    {
+      items.map((item, i) => (
+        <li data-full={item.full ? '' : undefined}>
+          <a href={`#${item.id}`} aria-current={i === 0 ? 'true' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail] a')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+
+  function mark() {
+    // The last section whose top has passed the upper third of the screen.
+    const line = window.innerHeight / 3;
+    const visible = sections.filter((section) => section.offsetParent !== null);
+    let current = visible[0];
+    for (const section of visible) if (section.getBoundingClientRect().top <= line) current = section;
+    // At the very bottom the last section counts, even if it is short.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = visible.at(-1)!;
+    links.forEach((link) => {
+      if (link.hash === `#${current?.id}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  if (links.length) {
+    let waiting = false;
+    const later = () => {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(() => {
+        waiting = false;
+        mark();
+      });
+    };
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    document.addEventListener('reading-change', later);
+    mark();
+  }
+</script>
+
+<style>
+  .rail {
+    display: none;
+  }
+  p {
+    margin-bottom: 10px;
+    color: var(--text-secondary);
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+  }
+  a::before {
+    content: '';
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--colour);
+  }
+  a:hover,
+  a[aria-current] {
+    color: var(--text);
+  }
+  @media (min-width: 900px) {
+    .rail {
+      display: block;
+      position: sticky;
+      top: 32px;
+    }
+  }
+</style>

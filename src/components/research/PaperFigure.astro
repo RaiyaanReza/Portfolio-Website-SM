@@ -1,0 +1,123 @@
+---
+/**
+ * The small picture on a paper card: one of five drawings of an idea, or a
+ * paper's own image. The drawings use the thread's colour.
+ */
+import { Image } from 'astro:assets';
+import type { Paper } from '../../data/research';
+
+interface Props {
+  figure: Paper['data']['figure'];
+  colour: string;
+}
+
+const { figure = 'list', colour } = Astro.props;
+const lines = [150, 118, 132, 160, 96, 140, 88];
+const bars = [
+  [30, 78], [47, 70], [76, 58], [93, 8], [122, 52], [139, 60], [168, 92], [185, 14],
+] as const;
+---
+
+<div class="figure" style={`--colour: ${colour}`}>
+  {
+    typeof figure === 'object' ? (
+      <Image src={figure} alt="" width={440} />
+    ) : (
+      <svg viewBox="0 0 220 140" fill="none" aria-hidden="true">
+        {figure === 'list' &&
+          lines.map((width, i) => (
+            <Fragment>
+              <circle cx="25" cy={23 + i * 15} r="3" class="on" />
+              <rect x="36" y={19 + i * 15} width={width} height="8" rx="4" class={i === 4 ? 'on' : 'off'} />
+            </Fragment>
+          ))}
+        {figure === 'bars' && (
+          <Fragment>
+            {bars.map(([x, height], i) => (
+              <rect x={x} y={118 - height} width="14" height={height} rx="4" class={i % 2 ? 'off' : 'on'} />
+            ))}
+            <rect x="22" y="120" width="176" height="2" rx="1" class="off" />
+          </Fragment>
+        )}
+        {figure === 'chunks' && (
+          <Fragment>
+            {[24, 49, 74, 99].map((y) => (
+              <rect x="22" y={y} width="62" height="17" rx="4" class="off" />
+            ))}
+            <path d="M98 70h22m-8-7l8 7-8 7" class="stroke-on" stroke-width="2" />
+            <rect x="136.5" y="24.5" width="63" height="91" rx="8" class="stroke-on" />
+            {[36, 56, 76, 96].map((y, i) => (
+              <rect x="146" y={y} width={i % 2 ? 32 : 44} height="6" rx="3" class="on" />
+            ))}
+          </Fragment>
+        )}
+        {figure === 'checks' && (
+          <Fragment>
+            {[47, 117, 187].map((cx) => (
+              <circle cx={cx} cy="67" r="16" class="stroke-on" stroke-width="2" />
+            ))}
+            <path d="M68 67h28m-6-5l6 5-6 5M138 67h28m-6-5l6 5-6 5" class="stroke-off" stroke-width="2" />
+            <path d="M40 68l6 6 10-13M109 68l6 6 10-13" class="stroke-on" stroke-width="3" />
+            <path d="M180 60l14 14m0-14l-14 14" class="stroke-amber" stroke-width="3" />
+            {[26, 96, 166].map((x) => (
+              <rect x={x} y="100" width="42" height="6" rx="3" class="off" />
+            ))}
+          </Fragment>
+        )}
+        {figure === 'circle' && (
+          <Fragment>
+            <circle cx="110" cy="70" r="47" class="stroke-off" stroke-width="2" />
+            <path d="M110 22L68 93h84z" class="stroke-on" stroke-width="2.5" />
+            <path d="M68 93l42-23 42 23" class="stroke-off" stroke-width="1.5" />
+            {[[110, 22], [68, 93], [152, 93], [110, 70]].map(([cx, cy]) => (
+              <circle cx={cx} cy={cy} r="4" class="on" />
+            ))}
+          </Fragment>
+        )}
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .figure {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 140px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+  }
+  svg,
+  .figure :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .figure :global(img) {
+    object-fit: cover;
+  }
+  .on {
+    fill: var(--colour);
+  }
+  .off {
+    fill: var(--line);
+  }
+  .stroke-on,
+  .stroke-off,
+  .stroke-amber {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .stroke-on {
+    stroke: var(--colour);
+  }
+  .stroke-off {
+    stroke: var(--line);
+  }
+  .stroke-amber {
+    stroke: var(--amber);
+  }
+</style>

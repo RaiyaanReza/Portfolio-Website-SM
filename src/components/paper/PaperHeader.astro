@@ -1,0 +1,140 @@
+---
+/** The top of a paper page: where it stands, its two titles, who wrote it and its links. */
+import { statusLabel, type Paper, type Thread } from '../../data/research';
+import Backdrop from '../effects/Backdrop.astro';
+import Button from '../ui/Button.astro';
+import ReadingSwitch from './ReadingSwitch.astro';
+
+interface Props {
+  data: Paper['data'];
+  thread: Thread;
+  owner: string;
+}
+
+const { data, thread, owner } = Astro.props;
+const [paperLink] = data.links;
+const glow = { rose: 656, teal: 528, amber: 512, violet: 624 }[thread.colour];
+---
+
+<header class="paper-header">
+  <Backdrop
+    glows={[
+      { colour: 'violet', wide: [-260, -300, 624], narrow: [-180, -100, 416] },
+      { colour: thread.colour, wide: [980, -200, glow], narrow: [150, -120, Math.round(glow * 0.625)] },
+    ]}
+    wide={['M-5 54C255 88 495 14 755 38C995 60 1215 18 1445 4']}
+    narrow={['M-5 44C65 56 125 76 215 50C295 28 335 8 395 4']}
+    height={70}
+    colours={[thread.css]}
+  />
+  <div class="container inner">
+    <p class="mono tag">
+      <span class="dot" aria-hidden="true"></span>
+      {[thread.name, statusLabel[data.status], data.venue].join(' · ')}
+    </p>
+    <h1>{data.headline}</h1>
+    <p class="full">
+      {paperLink ? <a href={paperLink.url}>{data.title}&nbsp;&nbsp;↗</a> : data.title}
+    </p>
+    <p class="authors">
+      {
+        data.authors.map((author, i) => (
+          <Fragment>
+            {author === owner ? <strong>{author}</strong> : author}
+            {i < data.authors.length - 1 && ', '}
+          </Fragment>
+        ))
+      }
+    </p>
+    <div class="actions">
+      <div class="buttons">
+        {
+          data.links.map((link, i) => (
+            <Button href={link.url} variant={i === 0 ? 'filled' : 'outline'}>
+              {link.label}
+            </Button>
+          ))
+        }
+      </div>
+      <ReadingSwitch />
+    </div>
+  </div>
+</header>
+
+<style>
+  .paper-header {
+    position: relative;
+    padding: 116px 0 96px;
+  }
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--colour);
+  }
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--colour);
+  }
+  h1 {
+    font-size: 2.125rem; /* 34px */
+    line-height: 44px;
+  }
+  .full {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+  .full a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .full a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .authors {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding-top: 10px;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  @media (min-width: 900px) {
+    .paper-header {
+      padding: 160px 0 128px;
+    }
+    h1 {
+      font-size: 3.5rem; /* 56px */
+      line-height: 68px;
+    }
+    .full {
+      font-size: 1.1875rem; /* 19px */
+      line-height: 31px;
+    }
+  }
+</style>

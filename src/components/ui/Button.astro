@@ -1,15 +1,19 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'a'> & {
+/** A link when it has an href, otherwise a button. */
+type Props = Omit<HTMLAttributes<'a'>, 'type'> & {
   variant?: 'filled' | 'outline';
   size?: 'regular' | 'small';
 };
 
-const { variant = 'filled', size = 'regular', class: extra, ...attrs } = Astro.props;
+const { variant = 'filled', size = 'regular', class: extra, href, ...attrs } = Astro.props;
+const Tag = href ? 'a' : 'button';
 ---
 
-<a class:list={['button', variant, size, extra]} {...attrs}><slot /></a>
+<Tag class:list={['button', variant, size, extra]} href={href} type={href ? undefined : 'button'} {...attrs}>
+  <slot />
+</Tag>
 
 <style>
   .button {
@@ -20,11 +24,14 @@ const { variant = 'filled', size = 'regular', class: extra, ...attrs } = Astro.p
     padding: 0 26px;
     border: 1.5px solid transparent;
     border-radius: 999px;
+    background: transparent;
+    font-family: inherit;
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 20px;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition:
       translate var(--fast) var(--ease-out),
       scale var(--fast) var(--ease-out),

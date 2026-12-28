@@ -1,6 +1,6 @@
 # Implementation plan
 
-Updated 28 December 2026. No site code exists yet. Everything in this plan is free.
+Updated 28 December 2026. Phases 1 and 2 are built. Everything in this plan is free.
 
 ## Goal
 

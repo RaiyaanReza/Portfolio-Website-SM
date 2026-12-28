@@ -71,7 +71,7 @@ PhD positions and ML roles, a large email address, then Google Scholar · Linked
 
 - Small line above: Small models · Grounded retrieval · Visual reasoning
 - Heading: Research
-- Line: Five papers on three questions. Each page says what we found, where it fails and what I did.
+- Line: Five papers on three questions. Each page says what we found, where it fails and what I did. (Until every paper has its “My part” lines, the site says “what we found and where it fails”.)
 - Three summary cards, one per thread: its name, number of papers and question
 - Filters: All, Small models, Grounded retrieval, Visual reasoning; Published, Accepted, Under review, Preprint
 

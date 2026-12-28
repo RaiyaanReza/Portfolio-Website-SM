@@ -1,0 +1,66 @@
+---
+/**
+ * Chips that switch between panels. Pass one panel per label, in order, with
+ * panelProps(id, i) on each. Without JavaScript the chips are gone and every
+ * panel shows, one under the other.
+ */
+interface Props {
+  id: string;
+  labels: string[];
+  /** Names the set of chips for screen readers. */
+  name: string;
+}
+
+const { id, labels, name } = Astro.props;
+---
+
+<demo-tabs class="tabs">
+  <div class="chips" role="tablist" aria-label={name} data-needs-js>
+    {
+      labels.map((label, i) => (
+        <button
+          type="button"
+          class="choice"
+          role="tab"
+          id={`${id}-tab-${i}`}
+          aria-controls={`${id}-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? undefined : -1}
+        >
+          {label}
+        </button>
+      ))
+    }
+  </div>
+  <slot />
+</demo-tabs>
+
+<script>
+  import '../../scripts/demo-tabs';
+</script>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    --choice-bg: var(--bg);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tabs :global([role='tabpanel']) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  :global(html.js) .tabs :global([role='tabpanel']:not([data-active])) {
+    display: none;
+  }
+  /* Says which panel is which when there are no chips. */
+  :global(html.js) .tabs :global(.without-js) {
+    display: none;
+  }
+</style>

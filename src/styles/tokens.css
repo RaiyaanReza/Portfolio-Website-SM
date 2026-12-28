@@ -13,6 +13,7 @@
   --rose: light-dark(#a8245e, #ff9cc2); /* small models */
   --teal: light-dark(#0b6e66, #5fd9c6); /* grounded retrieval */
   --amber: light-dark(#9a4a0a, #ffb86b); /* visual reasoning */
+  --bar-muted: light-dark(#8f87a6, #766a99); /* the "before" or baseline bar in a chart */
   --on-violet: light-dark(#ffffff, #150b26);
   --line: light-dark(rgb(29 20 51 / 0.12), rgb(255 255 255 / 0.14));
   --teal-soft: light-dark(rgb(11 110 102 / 0.1), rgb(95 217 198 / 0.13));

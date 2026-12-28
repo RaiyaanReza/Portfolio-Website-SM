@@ -2,7 +2,7 @@
 
 A research portfolio: nine pages, dark and light themes, and five paper explainers with small interactive demos.
 
-**Status:** phase 1 of the plan is built: the navbar, phone menu, dark and light themes, footer, moving background and the top of the Home page. The other pages come in the next phases.
+**Status:** phases 1 and 2 of the plan are built: the navbar, phone menu, dark and light themes, footer, moving background, the top of the Home page, the Research page and the five paper pages with their demos. The rest of Home, Experience and About come next.
 
 ## Run it on your computer
 

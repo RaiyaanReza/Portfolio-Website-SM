@@ -46,6 +46,7 @@ const address = new URL(Astro.url.pathname, Astro.site);
       // Set the theme before the first paint, so the page never flashes.
       {
         const root = document.documentElement;
+        root.classList.add('js'); // controls that need a script show only then
         let saved = null;
         try {
           saved = localStorage.getItem('theme');

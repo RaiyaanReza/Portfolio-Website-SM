@@ -1,0 +1,132 @@
+---
+import { authorPlace, statusLabel, type getPapers } from '../../data/research';
+import PaperFigure from './PaperFigure.astro';
+
+interface Props {
+  paper: Awaited<ReturnType<typeof getPapers>>[number];
+  /** The site owner's name, shown in bold among the authors. */
+  owner: string;
+}
+
+const { paper, owner } = Astro.props;
+const { data, thread } = paper;
+const place = authorPlace(data.authors, owner);
+const meta = [thread.name, statusLabel[data.status], data.venueShort, place].filter(Boolean).join(' · ');
+---
+
+<article class="card" style={`--colour: ${thread.css}`}>
+  <div class="picture">
+    <PaperFigure figure={data.figure} colour={thread.css} />
+  </div>
+  <div class="text">
+    <p class="meta mono"><span class="dot" aria-hidden="true"></span>{meta}</p>
+    <h3><a href={`/research/${paper.id}/`}>{data.headline}</a></h3>
+    <p class="one">{data.oneLine}</p>
+    <p class="by">
+      <span class="full">{data.title}</span>
+      {
+        data.authors.map((author, i) => (
+          <Fragment>
+            {author === owner ? <strong>{author}</strong> : author}
+            {i < data.authors.length - 1 && ', '}
+          </Fragment>
+        ))
+      }
+    </p>
+    <span class="more" aria-hidden="true">Read the story →</span>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+    transition: border-color var(--fast);
+  }
+  .card:hover {
+    border-color: var(--colour);
+  }
+  /* The whole card opens the paper; the focus ring goes round the card. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 20px;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  h3 a:focus-visible::after {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--colour);
+  }
+  h3 {
+    font-size: 1.625rem; /* 26px */
+    line-height: 36px;
+  }
+  h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .one {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+  .by {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  .full {
+    display: block;
+  }
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .more {
+    color: var(--violet);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  @media (min-width: 700px) {
+    .card {
+      flex-direction: row;
+      align-items: center;
+      gap: 32px;
+      padding: 24px;
+    }
+    .picture {
+      flex: none;
+      width: 220px;
+    }
+  }
+</style>

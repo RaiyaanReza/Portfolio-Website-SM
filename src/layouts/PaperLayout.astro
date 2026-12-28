@@ -1,0 +1,226 @@
+---
+/** The page of one paper. Its words all come from the paper's index.md. */
+import { render } from 'astro:content';
+import Rail from '../components/layout/Rail.astro';
+import Cite from '../components/paper/Cite.astro';
+import NextPaper from '../components/paper/NextPaper.astro';
+import PaperHeader from '../components/paper/PaperHeader.astro';
+import Results from '../components/paper/Results.astro';
+import Section from '../components/paper/Section.astro';
+import Steps from '../components/paper/Steps.astro';
+import Summary from '../components/paper/Summary.astro';
+import TryIt from '../components/demos/TryIt.astro';
+import { getSite } from '../data/get-site';
+import { authorPlace, type getPapers } from '../data/research';
+import BaseLayout from './BaseLayout.astro';
+
+type PaperWithThread = Awaited<ReturnType<typeof getPapers>>[number];
+
+interface Props {
+  paper: PaperWithThread;
+  next?: PaperWithThread;
+}
+
+const { paper, next } = Astro.props;
+const { data, thread } = paper;
+const { fullName } = await getSite();
+const { Content } = await render(paper);
+const place = authorPlace(data.authors, fullName);
+const sections = [
+  { id: 'summary', label: 'In one minute', full: false, show: true },
+  { id: 'why', label: 'Why it matters', full: true, show: true },
+  { id: 'how', label: 'How it works', full: true, show: true },
+  { id: 'found', label: 'What we found', full: true, show: true },
+  { id: 'limits', label: 'Where it fails', full: true, show: data.limits.length > 0 },
+  { id: 'my-part', label: 'My part', full: true, show: Boolean(data.myPart) },
+  { id: 'cite', label: 'Cite', full: false, show: true },
+].filter((section) => section.show);
+---
+
+<BaseLayout title={data.shortName} description={data.oneLine}>
+  <article data-article data-reading="full" style={`--colour: ${thread.css}`}>
+    <PaperHeader data={data} thread={thread} owner={fullName} />
+
+    <div class="container body">
+      <Rail items={sections} />
+
+      <div class="content">
+        <Section id="summary" title="In one minute">
+          <Summary summary={data.inOneMinute} />
+        </Section>
+
+        <Section id="why" title="Why it matters" full>
+          <p class="quote">{data.whyItMatters}</p>
+        </Section>
+
+        <Section id="how" title="How it works" full>
+          <Steps steps={data.howItWorks} />
+          {data.tryIt && <TryIt demo={data.tryIt} results={data.results} />}
+          {
+            data.example && (
+              <div class="example">
+                <p class="mono">Example</p>
+                <p class="asked">{data.example.quote}</p>
+                <p class="meaning">{data.example.note}</p>
+              </div>
+            )
+          }
+        </Section>
+
+        <Section id="found" title="What we found" full>
+          <Results results={data.results} />
+        </Section>
+
+        {
+          data.limits.length > 0 && (
+            <Section id="limits" title="Where it fails" full>
+              <ul class="limits">
+                {data.limits.map((limit) => (
+                  <li>
+                    <span aria-hidden="true">×</span>
+                    <p>{limit}</p>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )
+        }
+
+        {
+          data.myPart && (
+            <Section id="my-part" title="My part" full>
+              <div class="my-part">
+                <p class="mono">{[fullName, place?.toLowerCase()].filter(Boolean).join(' · ')}</p>
+                <p class="words">{data.myPart}</p>
+              </div>
+            </Section>
+          )
+        }
+
+        {
+          paper.body?.trim() && (
+            <div class="extra" data-full>
+              <Content />
+            </div>
+          )
+        }
+
+        <Section id="cite" title="Cite">
+          <Cite citation={data.citation} />
+        </Section>
+
+        <NextPaper
+          href={next ? `/research/${next.id}/` : '/research/'}
+          label="Next"
+          title={next ? next.data.headline : 'All research'}
+        />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .body {
+    padding-block: 32px 56px;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+    min-width: 0;
+  }
+  /* "1 min" keeps the summary, the citation and the way on. */
+  article[data-reading='short'] :global([data-full]) {
+    display: none;
+  }
+
+  .quote {
+    padding-left: 18px;
+    border-left: 4px solid var(--colour);
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .example {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .example .mono,
+  .meaning {
+    color: var(--text-secondary);
+  }
+  .asked {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .meaning {
+    line-height: 28px;
+  }
+  .limits {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .limits li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    line-height: 28px;
+  }
+  .limits span {
+    color: var(--amber);
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+  .my-part {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px dashed var(--colour);
+    border-radius: 18px;
+  }
+  .my-part .mono {
+    color: var(--colour);
+  }
+  .my-part .words {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+
+  @media (min-width: 900px) {
+    .body {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 80px;
+      padding-block: 24px 104px;
+    }
+    .content {
+      gap: 72px;
+    }
+    .quote {
+      font-family: var(--font-display);
+      font-size: 1.625rem; /* 26px */
+      font-weight: 400;
+      line-height: 36px;
+    }
+    .my-part {
+      padding: 28px;
+    }
+    .my-part .words {
+      font-size: 1.1875rem;
+      line-height: 31px;
+    }
+  }
+</style>

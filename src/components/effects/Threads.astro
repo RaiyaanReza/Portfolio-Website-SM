@@ -10,10 +10,17 @@ interface Props {
   class?: string;
   /** A small light travels along each thread. */
   lights?: boolean;
+  /** CSS colours, one per path. */
+  colours?: string[];
 }
 
-const { viewBox, paths, class: extra, lights = false } = Astro.props;
-const colours = ['var(--rose)', 'var(--teal)', 'var(--amber)'];
+const {
+  viewBox,
+  paths,
+  class: extra,
+  lights = false,
+  colours = ['var(--rose)', 'var(--teal)', 'var(--amber)'],
+} = Astro.props;
 ---
 
 <svg class:list={['threads', extra]} viewBox={viewBox} preserveAspectRatio="none" fill="none" aria-hidden="true">

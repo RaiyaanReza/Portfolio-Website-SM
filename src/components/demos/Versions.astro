@@ -1,0 +1,133 @@
+---
+/**
+ * The same problem with the diagram, the description, or both, and the scores
+ * each model got that way. The names and scores are read from the paper's
+ * results table: diagram only, both, description only.
+ */
+import type { Paper } from '../../data/research';
+import GeometryDrawing from './GeometryDrawing.astro';
+import Tabs from './Tabs.astro';
+
+interface Props {
+  demo: Extract<NonNullable<Paper['data']['tryIt']>, { kind: 'versions' }>;
+  results: Paper['data']['results'];
+}
+
+const { demo, results } = Astro.props;
+const names = results.columns!.slice(1);
+const rows = results.rows!;
+const top = Math.max(...rows.flatMap((row) => row.values.map(Number.parseFloat)));
+const width = (value: string) => Math.round((Number.parseFloat(value) / top) * 126);
+---
+
+<Tabs id="versions" name="Versions of the problem" labels={names}>
+  {
+    names.map((name, i) => (
+      <div role="tabpanel" id={`versions-panel-${i}`} aria-labelledby={`versions-tab-${i}`} data-active={i === 0 ? '' : undefined}>
+        <p class="mono without-js">{name}</p>
+        <div class="problem">
+          {i === 2 ? (
+            <div class="box removed">
+              <p class="mono">Diagram removed</p>
+            </div>
+          ) : (
+            <div class="box drawing">
+              <GeometryDrawing />
+            </div>
+          )}
+          {i === 0 ? (
+            <div class="box removed">
+              <p class="mono">Description removed</p>
+            </div>
+          ) : (
+            <div class="box description">
+              <p class="mono">Description</p>
+              <p>{demo.description}</p>
+            </div>
+          )}
+        </div>
+        <ul class="scores">
+          {rows.map((row) => (
+            <li>
+              <span class="mono model">{row.label}</span>
+              <span class="bar" style={`width: ${width(row.values[i])}px`} aria-hidden="true" />
+              <span class="mono">{row.values[i]}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</Tabs>
+<p class="note">{demo.note}</p>
+
+<style>
+  .problem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .box {
+    display: flex;
+    flex: 0 1 260px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 220px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .drawing {
+    align-items: center;
+    padding: 0;
+    background: var(--bg);
+  }
+  .description {
+    background: var(--bg);
+  }
+  .description .mono {
+    color: var(--amber);
+  }
+  .removed {
+    align-items: center;
+    border-style: dashed;
+  }
+  .removed .mono {
+    color: var(--text-secondary);
+  }
+  @media (max-width: 699px) {
+    .box {
+      flex-basis: 100%;
+    }
+  }
+  .scores {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .model {
+    flex: none;
+    width: 128px;
+    color: var(--text-secondary);
+  }
+  .bar {
+    flex: none;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--amber);
+  }
+  .note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+</style>

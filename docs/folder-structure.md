@@ -14,7 +14,7 @@ Code goes into these folders phase by phase. A folder with nothing in it yet hol
     │   ├── papers/       One folder per paper: its text and pictures
     │   ├── writing/      One folder per blog post
     │   └── pages/        One folder per extra page
-    ├── data/             Short facts: profile, links, threads, experience, awards
+    ├── data/             Short facts (profile, links, threads, experience, awards) and their helpers
     ├── components/
     │   ├── layout/       Navbar, mobile menu, footer, "On this page" rail
     │   ├── home/         The sections of the Home page
@@ -42,16 +42,16 @@ Code goes into these folders phase by phase. A folder with nothing in it yet hol
 | Any extra page, such as `/talks/` | `src/pages/[page].astro` |
 | Not found | `src/pages/404.astro` |
 
-The five paper folders will be `trace-bn`, `retrieval-study`, `beyond-chunking`, `krishoktech` and `chitramiti`.
+The five paper folders are `trace-bn`, `retrieval-study`, `beyond-chunking`, `krishoktech` and `chitramiti`.
 
-## Files added when coding starts
+## Project files
 
 | File | Job |
 |---|---|
 | `package.json`, lock file, `.nvmrc` | Tools and their pinned versions |
 | `astro.config.mjs`, `tsconfig.json` | Project settings |
 | `src/content.config.ts` | The rules every content file must follow |
-| `.github/workflows/publish.yml` | Publishes the site from Sanjana's repository |
+| `.github/workflows/publish.yml` | Publishes the site from Sanjana's repository (added in phase 5) |
 
 ## Naming
 

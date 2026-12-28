@@ -1,0 +1,76 @@
+---
+/** Two or more scores side by side, for whichever setting is picked. */
+import type { Paper } from '../../data/research';
+import Tabs from './Tabs.astro';
+
+interface Props {
+  demo: Extract<NonNullable<Paper['data']['tryIt']>, { kind: 'compare-bars' }>;
+}
+
+const { demo } = Astro.props;
+// The largest score of all gets the full height, so choices can be compared.
+const top = Math.max(...demo.choices.flatMap((choice) => choice.values.map(Number.parseFloat)));
+const height = (value: string) => Math.max(2, Math.round((Number.parseFloat(value) / top) * 152));
+const colour = (bar: (typeof demo.bars)[number]) => (bar.colour === 'violet' ? 'var(--violet)' : 'var(--colour)');
+---
+
+<Tabs id="compare" name="Choices" labels={demo.choices.map((choice) => choice.name)}>
+  {
+    demo.choices.map((choice, i) => (
+      <div role="tabpanel" id={`compare-panel-${i}`} aria-labelledby={`compare-tab-${i}`} data-active={i === 0 ? '' : undefined}>
+        <p class="mono without-js">{choice.name}</p>
+        <ul class="bars">
+          {demo.bars.map((bar, j) => (
+            <li style={`--bar: ${colour(bar)}`}>
+              <span class="value">{choice.values[j]}</span>
+              <span class="bar" style={`height: ${height(choice.values[j])}px`} aria-hidden="true" />
+              <span class="name">{bar.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</Tabs>
+<p class="note">{demo.note}</p>
+
+<style>
+  .bars {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 130px;
+    text-align: center;
+  }
+  /* Room for two lines of label, so every bar stands on the same baseline. */
+  .name {
+    min-height: 48px;
+  }
+  .value {
+    color: var(--bar);
+    font-family: var(--font-display);
+    font-size: 2.25rem; /* 36px */
+    line-height: 44px;
+  }
+  .bar {
+    width: 110px;
+    border-radius: 6px;
+    background: var(--bar);
+  }
+  .name,
+  .note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+</style>

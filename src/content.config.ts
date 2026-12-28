@@ -3,8 +3,11 @@
  * when something is missing or misspelled.
  */
 import { defineCollection } from 'astro:content';
-import { file } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+
+/** The words a paper's "status" may use. The labels are in src/data/research.ts. */
+const statuses = ['published', 'accepted', 'under-review', 'preprint'] as const;
 
 const site = defineCollection({
   loader: file('src/data/site.yaml'),
@@ -24,11 +27,164 @@ const site = defineCollection({
       circled: z.string(),
       intro: z.string(),
       buttons: z.array(z.strictObject({ label: z.string(), href: z.string() })),
-      topics: z.array(
-        z.strictObject({ label: z.string(), thread: z.enum(['small-models', 'grounded-retrieval', 'visual-reasoning']) }),
-      ),
+      topics: z.array(z.strictObject({ label: z.string(), thread: z.string() })),
     }),
   }),
 });
 
-export const collections = { site };
+const threads = defineCollection({
+  loader: file('src/data/threads.yaml'),
+  schema: z.strictObject({
+    order: z.number(),
+    name: z.string(),
+    question: z.string(),
+    methods: z.array(z.string()),
+    colour: z.enum(['rose', 'teal', 'amber', 'violet']),
+  }),
+});
+
+/* The five kinds of "Try it" demo. Each has its own component in components/demos/. */
+const heading = z.string();
+const demo = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('parts'),
+    heading,
+    label: z.string(),
+    question: z.string(),
+    parts: z.array(z.strictObject({ name: z.string(), answer: z.string() })).min(2),
+    note: z.string(),
+  }),
+  z.strictObject({
+    kind: z.literal('compare-bars'),
+    heading,
+    choices: z.array(z.strictObject({ name: z.string(), values: z.array(z.string()) })).min(2),
+    bars: z.array(z.strictObject({ label: z.string(), colour: z.enum(['thread', 'violet']) })).min(2),
+    note: z.string(),
+  }),
+  z.strictObject({
+    kind: z.literal('record-views'),
+    heading,
+    name: z.string(),
+    chunks: z.strictObject({ tab: z.string(), missing: z.string(), note: z.string() }),
+    whole: z.strictObject({ tab: z.string(), note: z.string() }),
+    fields: z.strictObject({ tab: z.string(), nameField: z.string(), otherFields: z.array(z.string()), note: z.string() }),
+  }),
+  z.strictObject({
+    kind: z.literal('walkthrough'),
+    heading,
+    user: z.string(),
+    system: z.string(),
+    // Each step adds one or more lines to the chat.
+    steps: z
+      .array(
+        z
+          .array(
+            z
+              .strictObject({
+                user: z.string().optional(),
+                system: z.string().optional(),
+                check: z.string().optional(),
+                gloss: z.string().optional(),
+                stop: z.boolean().optional(),
+              })
+              .refine((line) => [line.user, line.system, line.check].filter((v) => v !== undefined).length === 1, {
+                message: 'Each line needs exactly one of "user", "system" or "check".',
+              }),
+          )
+          .min(1),
+      )
+      .min(2),
+  }),
+  z.strictObject({
+    kind: z.literal('versions'),
+    heading,
+    description: z.string(),
+    note: z.string(),
+  }),
+]);
+
+const results = z
+  .strictObject({
+    caption: z.string().optional(),
+    columns: z.array(z.string()).min(2).optional(),
+    rows: z
+      .array(
+        z.strictObject({
+          label: z.string(),
+          values: z.array(z.string()),
+          chartLabel: z.string().optional(),
+          chartMax: z.number().positive().optional(),
+        }),
+      )
+      .optional(),
+    chart: z
+      .strictObject({
+        max: z.number().positive(),
+        series: z.array(z.string()).optional(),
+        colours: z.array(z.enum(['muted', 'thread', 'violet', 'rose', 'teal', 'amber'])),
+      })
+      .optional(),
+    tiles: z.array(z.strictObject({ number: z.string(), text: z.string() })).optional(),
+    notes: z.array(z.string()).optional(),
+  })
+  .superRefine((value, context) => {
+    const report = (message: string) => context.addIssue({ code: 'custom', message });
+    if (!value.tiles && !(value.columns && value.rows)) report('Give either "tiles", or "columns" and "rows".');
+    for (const row of value.rows ?? []) {
+      if (value.columns && row.values.length !== value.columns.length - 1) {
+        report(`Row "${row.label}" needs ${value.columns.length - 1} values, one for each column after the first.`);
+      }
+      if (value.chart && row.values.some((v) => Number.isNaN(Number.parseFloat(v)))) {
+        report(`Row "${row.label}" has a value that is not a number, so it cannot be charted.`);
+      }
+    }
+  });
+
+const papers = defineCollection({
+  loader: glob({ pattern: '*/index.md', base: 'src/content/papers' }),
+  schema: ({ image }) =>
+    z
+      .strictObject({
+        title: z.string(),
+        headline: z.string(),
+        shortName: z.string(),
+        oneLine: z.string(),
+        thread: z.string(),
+        status: z.enum(statuses),
+        venue: z.string(),
+        venueShort: z.string(),
+        year: z.number().int(),
+        order: z.number(),
+        draft: z.boolean().default(false),
+        // A built-in drawing, or a picture file next to the text.
+        figure: z.union([z.enum(['list', 'bars', 'chunks', 'checks', 'circle']), image()]).optional(),
+        authors: z.array(z.string()).min(1),
+        links: z.array(z.strictObject({ label: z.string(), url: z.url() })),
+        citation: z.string(),
+        inOneMinute: z.strictObject({ problem: z.string(), whatWeDid: z.string(), whatWeFound: z.string() }),
+        whyItMatters: z.string(),
+        howItWorks: z.array(z.strictObject({ title: z.string(), text: z.string() })).min(1),
+        tryIt: demo.optional(),
+        example: z.strictObject({ quote: z.string(), note: z.string() }).optional(),
+        results,
+        limits: z.array(z.string()),
+        myPart: z.string().default(''),
+      })
+      .superRefine((paper, context) => {
+        if (paper.tryIt?.kind === 'versions' && (paper.results.columns?.length !== 4 || !paper.results.rows)) {
+          context.addIssue({
+            code: 'custom',
+            path: ['tryIt'],
+            message: 'The "versions" demo needs a results table with three value columns: diagram only, both, description only.',
+          });
+        }
+        if (paper.tryIt?.kind === 'compare-bars') {
+          const { bars, choices } = paper.tryIt;
+          if (choices.some((choice) => choice.values.length !== bars.length)) {
+            context.addIssue({ code: 'custom', path: ['tryIt'], message: 'Each choice needs one value for each bar.' });
+          }
+        }
+      }),
+});
+
+export const collections = { site, threads, papers };

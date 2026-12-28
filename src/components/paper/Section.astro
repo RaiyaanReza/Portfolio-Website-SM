@@ -1,0 +1,38 @@
+---
+/** One titled part of a paper page. The id is what "On this page" links to. */
+interface Props {
+  id: string;
+  title: string;
+  /** Left out of the "1 min" view. */
+  full?: boolean;
+}
+
+const { id, title, full = false } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} data-full={full ? '' : undefined} data-section>
+  <h2 id={`${id}-title`}>{title}</h2>
+  <slot />
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-margin-top: 24px;
+  }
+  h2 {
+    font-size: 1.75rem; /* 28px */
+    line-height: 38px;
+  }
+  @media (min-width: 900px) {
+    section {
+      gap: 22px;
+    }
+    h2 {
+      font-size: 2.5rem; /* 40px */
+      line-height: 52px;
+    }
+  }
+</style>

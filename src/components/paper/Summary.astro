@@ -1,0 +1,70 @@
+---
+/** "In one minute": the problem, what was done and what was found, side by side. */
+import type { Paper } from '../../data/research';
+
+interface Props {
+  summary: Paper['data']['inOneMinute'];
+}
+
+const { summary } = Astro.props;
+const cards = [
+  { label: 'Problem', text: summary.problem },
+  { label: 'What we did', text: summary.whatWeDid },
+  { label: 'What we found', text: summary.whatWeFound },
+];
+---
+
+<ul class="cards">
+  {
+    cards.map((card) => (
+      <li>
+        <span class="accent" aria-hidden="true" />
+        <h3 class="mono">{card.label}</h3>
+        <p>{card.text}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .accent {
+    width: 32px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--colour);
+  }
+  h3 {
+    margin: 0;
+    color: var(--colour);
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+  p {
+    line-height: 28px;
+  }
+  @media (min-width: 700px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    li {
+      padding: 22px;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+/** A preset chat that moves one step at a time. No model runs here. */
+import type { Paper } from '../../data/research';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  demo: Extract<NonNullable<Paper['data']['tryIt']>, { kind: 'walkthrough' }>;
+}
+
+const { demo } = Astro.props;
+const lines = demo.steps.flatMap((step, at) => step.map((line) => ({ ...line, at })));
+---
+
+<demo-walkthrough class="walkthrough">
+  <ol class="chat" aria-live="polite">
+    {
+      lines.map((line) => (
+        <li
+          class:list={[line.user !== undefined ? 'user' : line.system !== undefined ? 'system' : 'check', { stop: line.stop }]}
+          data-step={line.at}
+        >
+          {line.user !== undefined && (
+            <Fragment>
+              <span class="mono who">{demo.user}</span>
+              <span>{line.user}</span>
+              {line.gloss && <span class="gloss">{line.gloss}</span>}
+            </Fragment>
+          )}
+          {line.system !== undefined && (
+            <Fragment>
+              <span class="mono who">{demo.system}</span>
+              <span>{line.system}</span>
+            </Fragment>
+          )}
+          {line.check !== undefined && <span class="mono">Check: {line.check}</span>}
+        </li>
+      ))
+    }
+  </ol>
+  <div data-needs-js>
+    <Button size="small" data-next>Next step →</Button>
+  </div>
+</demo-walkthrough>
+
+<script>
+  class DemoWalkthrough extends HTMLElement {
+    connectedCallback() {
+      const lines = [...this.querySelectorAll<HTMLElement>('[data-step]')];
+      const button = this.querySelector<HTMLButtonElement>('[data-next]');
+      const last = Math.max(...lines.map((line) => Number(line.dataset.step)));
+      let step = 0;
+      const show = () => {
+        lines.forEach((line) => line.toggleAttribute('data-shown', Number(line.dataset.step) <= step));
+        if (button) button.textContent = step === last ? 'Start again' : 'Next step →';
+      };
+      button?.addEventListener('click', () => {
+        step = step === last ? 0 : step + 1;
+        show();
+      });
+      show();
+    }
+  }
+  customElements.define('demo-walkthrough', DemoWalkthrough);
+</script>
+
+<style>
+  .walkthrough {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* With JavaScript the chat starts at its first step and grows. */
+  :global(html.js) .chat li:not([data-shown]):not([data-step='0']) {
+    display: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .user,
+  .system {
+    max-width: min(100%, 274px);
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .user {
+    align-self: flex-end;
+    border-color: var(--teal-line);
+    background: var(--teal-soft);
+  }
+  .system {
+    align-self: flex-start;
+    background: var(--bg);
+  }
+  .who {
+    color: var(--text-secondary);
+  }
+  .gloss {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  .check {
+    color: var(--teal);
+  }
+  .check.stop {
+    color: var(--amber);
+  }
+</style>

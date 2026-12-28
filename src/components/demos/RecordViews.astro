@@ -1,0 +1,120 @@
+---
+/** One record, shown the ways it can be stored. Grey lines stand in for its text. */
+import type { Paper } from '../../data/research';
+import Tabs from './Tabs.astro';
+
+interface Props {
+  demo: Extract<NonNullable<Paper['data']['tryIt']>, { kind: 'record-views' }>;
+}
+
+const { demo } = Astro.props;
+const pieces = [
+  { lines: [250, 200, 230], note: demo.name },
+  { lines: [250, 200, 230], note: demo.chunks.missing },
+  { lines: [250, 200, 120], note: demo.chunks.missing },
+];
+const whole = [250, 200, 230, 180, 240, 150, 220, 190, 120];
+---
+
+<Tabs id="record" name="Ways of storing the record" labels={[demo.chunks.tab, demo.whole.tab, demo.fields.tab]}>
+  <div role="tabpanel" id="record-panel-0" aria-labelledby="record-tab-0" data-active="">
+    <p class="mono without-js">{demo.chunks.tab}</p>
+    <ul class="pieces">
+      {
+        pieces.map((piece, i) => (
+          <li class:list={['box', { lost: i === 1 }]}>
+            <p class="mono">
+              Piece {i + 1} · {piece.note}
+            </p>
+            {piece.lines.map((width) => (
+              <span class="line" style={`width: ${width}px`} aria-hidden="true" />
+            ))}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note">{demo.chunks.note}</p>
+  </div>
+  <div role="tabpanel" id="record-panel-1" aria-labelledby="record-tab-1">
+    <p class="mono without-js">{demo.whole.tab}</p>
+    <div class="box whole">
+      <p class="title">{demo.name}</p>
+      {whole.map((width) => <span class="line" style={`width: ${width}px`} aria-hidden="true" />)}
+    </div>
+    <p class="note">{demo.whole.note}</p>
+  </div>
+  <div role="tabpanel" id="record-panel-2" aria-labelledby="record-tab-2">
+    <p class="mono without-js">{demo.fields.tab}</p>
+    <div class="box first-field">
+      <p class="mono">{demo.fields.nameField}</p>
+      <p class="title">{demo.name}</p>
+    </div>
+    {
+      demo.fields.otherFields.map((field) => (
+        <div class="box">
+          <p class="mono">{field}</p>
+          <span class="line" style="width: 250px" aria-hidden="true" />
+          <span class="line" style="width: 180px" aria-hidden="true" />
+        </div>
+      ))
+    }
+    <p class="note">{demo.fields.note}</p>
+  </div>
+</Tabs>
+
+<style>
+  .pieces {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .box .mono {
+    color: var(--text-secondary);
+  }
+  .lost {
+    border-color: var(--amber);
+  }
+  .lost .mono {
+    color: var(--amber);
+  }
+  .whole,
+  .first-field {
+    border-color: var(--colour);
+    border-radius: 14px;
+  }
+  .first-field .mono {
+    color: var(--colour);
+  }
+  .title {
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .whole .title {
+    color: var(--colour);
+  }
+  .line {
+    display: block;
+    max-width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line);
+  }
+  .note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+</style>

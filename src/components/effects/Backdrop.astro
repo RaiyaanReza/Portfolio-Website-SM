@@ -1,0 +1,108 @@
+---
+/**
+ * The top of an inner page: two soft glows and the research threads, moving on
+ * the same 8 second loop as the Home banner. Places are taken from the 1440px
+ * and 390px designs and measured from the middle of the screen.
+ */
+import Threads from './Threads.astro';
+
+/** Left edge, top edge and size of a glow, in px on the design. */
+type Place = [x: number, y: number, size: number];
+
+interface Props {
+  glows: { colour: 'violet' | 'rose' | 'teal' | 'amber'; wide: Place; narrow: Place }[];
+  /** The thread paths for a 1440px and a 390px wide drawing of the same height. */
+  wide: string[];
+  narrow: string[];
+  height: number;
+  /** One CSS colour per thread. Left out: rose, teal and amber. */
+  colours?: string[];
+}
+
+const { glows, wide, narrow, height, colours } = Astro.props;
+
+const style = ({ colour, wide, narrow }: Props['glows'][number]) =>
+  [
+    `--colour: var(--glow-${colour})`,
+    `--x: ${narrow[0] - 195}px; --y: ${narrow[1]}px; --size: ${narrow[2]}px`,
+    `--wide-x: ${wide[0] - 720}px; --wide-y: ${wide[1]}px; --wide-size: ${wide[2]}px`,
+  ].join('; ');
+---
+
+<div class="backdrop" data-background aria-hidden="true">
+  {glows.map((glow) => <div class="glow" style={style(glow)} />)}
+  <div class="threads-box" style={`height: ${height}px`}>
+    <Threads class="on-wide" viewBox={`0 0 1440 ${height}`} paths={wide} colours={colours} lights />
+    <Threads class="on-narrow" viewBox={`0 0 390 ${height}`} paths={narrow} colours={colours} lights />
+  </div>
+</div>
+
+<script>
+  import '../../scripts/background';
+</script>
+
+<style>
+  /* Behind the page's text. The header around it must not make its own layer. */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* The glows may spill below the header, never past the sides of the page. */
+    overflow-x: clip;
+    pointer-events: none;
+  }
+  .backdrop[data-paused] :global(*) {
+    animation-play-state: paused !important;
+  }
+  .glow {
+    position: absolute;
+    top: var(--y);
+    left: calc(50% + var(--x));
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--colour), transparent);
+    animation: drift-in 8s ease-in-out infinite;
+  }
+  .glow:nth-child(2) {
+    animation-name: drift-out;
+  }
+  .threads-box {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+  }
+  .threads-box :global(.threads) {
+    height: 100%;
+  }
+  .threads-box :global(.on-wide) {
+    display: none;
+  }
+  @media (min-width: 700px) {
+    .glow {
+      top: var(--wide-y);
+      left: calc(50% + var(--wide-x));
+      width: var(--wide-size);
+      height: var(--wide-size);
+    }
+    .threads-box :global(.on-wide) {
+      display: block;
+    }
+    .threads-box :global(.on-narrow) {
+      display: none;
+    }
+  }
+  @keyframes drift-in {
+    50% {
+      translate: -9% 7%;
+      scale: 1.15;
+    }
+  }
+  @keyframes drift-out {
+    50% {
+      translate: 12% -8%;
+      scale: 0.86;
+    }
+  }
+</style>

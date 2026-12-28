@@ -1,0 +1,66 @@
+---
+/** "How it works": the method as numbered steps, in the order they happen. */
+import type { Paper } from '../../data/research';
+
+interface Props {
+  steps: Paper['data']['howItWorks'];
+}
+
+const { steps } = Astro.props;
+---
+
+<ol>
+  {
+    steps.map((step, i) => (
+      <li>
+        <span class="number" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .number {
+    display: grid;
+    flex: none;
+    place-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--colour);
+    border-radius: 50%;
+    color: var(--colour);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  h3 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  p {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+</style>

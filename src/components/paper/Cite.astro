@@ -1,0 +1,61 @@
+---
+/** The full citation with a button that copies it. */
+import Button from '../ui/Button.astro';
+
+interface Props {
+  citation: string;
+}
+
+const { citation } = Astro.props;
+---
+
+<div class="cite">
+  <p class="mono" data-citation>{citation}</p>
+  <div data-needs-js>
+    <Button variant="outline" size="small" data-copy>Copy citation</Button>
+    <span class="sr-only" aria-live="polite" data-copy-status></span>
+  </div>
+</div>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const citation = document.querySelector<HTMLElement>('[data-citation]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  let timer: number | undefined;
+
+  button?.addEventListener('click', async () => {
+    if (!citation || !status) return;
+    try {
+      await navigator.clipboard.writeText(citation.textContent!.trim());
+      button.textContent = 'Copied';
+      status.textContent = 'Citation copied';
+    } catch {
+      // No clipboard access: select the text so it can be copied by hand.
+      getSelection()?.selectAllChildren(citation);
+      status.textContent = 'Citation selected. Copy it with your keyboard or menu.';
+      button.textContent = 'Selected';
+    }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      button.textContent = 'Copy citation';
+      status.textContent = '';
+    }, 2000);
+  });
+</script>
+
+<style>
+  .cite {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  p {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+</style>
