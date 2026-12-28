@@ -2,7 +2,18 @@
 
 A research portfolio: nine pages, dark and light themes, and five paper explainers with small interactive demos.
 
-**Status:** planning. There is no site code yet. Coding starts after the plan is approved.
+**Status:** phase 1 of the plan is built: the navbar, phone menu, dark and light themes, footer, moving background and the top of the Home page. The other pages come in the next phases.
+
+## Run it on your computer
+
+You need [Node](https://nodejs.org) 26 (the version in `.nvmrc`).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address it prints. `npm run build` checks everything and makes the finished site in `dist/`.
 
 ## Start here
 

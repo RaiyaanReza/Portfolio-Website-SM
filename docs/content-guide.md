@@ -11,7 +11,8 @@ The field names below are the proposed shape. They are fixed in phase 2 of the [
 | A paper | `src/content/papers/<name>/index.md` |
 | A blog post | `src/content/writing/<name>/index.md` |
 | An extra page | `src/content/pages/<name>/index.md` |
-| Name, status line, headline, email, links, tab title | `src/data/site.yaml` |
+| Name, status line, headline, banner buttons, email, links, tab title | `src/data/site.yaml` |
+| Portrait photo on the Home banner | `src/assets/portrait.jpg` (or `.png`, `.webp`, `.avif`) |
 | Research threads and their methods | `src/data/threads.yaml` |
 | "What I build" | `src/data/builds.yaml` |
 | Experience, education, awards | `src/data/experience.yaml`, `education.yaml`, `awards.yaml` |

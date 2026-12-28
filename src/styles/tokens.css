@@ -1,0 +1,56 @@
+/*
+ * Colours, type and motion. These mirror the Figma variables
+ * (Paper = light, Night = dark), so change them in one place.
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f7f5fc, #150b26);
+  --card: light-dark(#ffffff, #2a1548);
+  --text: light-dark(#1d1433, #f4f0ff);
+  --text-secondary: light-dark(#5a5272, #bdb3d6);
+  --violet: light-dark(#5b2fbf, #b8a0ff); /* anything you can click */
+  --rose: light-dark(#a8245e, #ff9cc2); /* small models */
+  --teal: light-dark(#0b6e66, #5fd9c6); /* grounded retrieval */
+  --amber: light-dark(#9a4a0a, #ffb86b); /* visual reasoning */
+  --on-violet: light-dark(#ffffff, #150b26);
+  --line: light-dark(rgb(29 20 51 / 0.12), rgb(255 255 255 / 0.14));
+  --teal-soft: light-dark(rgb(11 110 102 / 0.1), rgb(95 217 198 / 0.13));
+  --teal-line: light-dark(rgb(11 110 102 / 0.45), rgb(95 217 198 / 0.5));
+
+  --glow-violet: light-dark(rgb(150 110 255 / 0.24), rgb(139 92 246 / 0.45));
+  --glow-rose: light-dark(rgb(255 130 180 / 0.22), rgb(255 111 174 / 0.22));
+  --glow-teal: light-dark(rgb(40 200 180 / 0.18), rgb(45 212 191 / 0.16));
+  --glow-amber: light-dark(rgb(255 168 76 / 0.18), rgb(255 184 107 / 0.12));
+  --dot: light-dark(rgb(29 20 51 / 0.1), rgb(255 255 255 / 0.09));
+
+  --portrait-top: light-dark(#ded2f8, #4a2a7a);
+  --portrait-bottom: light-dark(#f0ebfd, #24123f);
+  --portrait-shape: light-dark(rgb(139 108 205 / 0.34), rgb(124 85 184 / 0.42));
+
+  --font-display: 'Preahvihear', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Three speeds: press and hover, menus and switches, page and theme changes. */
+  --fast: 150ms;
+  --medium: 300ms;
+  --slow: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: linear(0, 0.22 8%, 0.66 18%, 0.96 28%, 1.08 39%, 1.06 49%, 1.01 61%, 0.99 74%, 1);
+
+  --header-top: 16px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-top: 28px;
+  }
+}

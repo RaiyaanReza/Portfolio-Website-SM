@@ -1,0 +1,76 @@
+---
+/**
+ * The arch on the Home banner. Put a photo at src/assets/portrait.jpg (or .png,
+ * .webp, .avif) and it takes the place of the drawn figure.
+ */
+import { Image } from 'astro:assets';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portrait.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+});
+const photo = Object.values(photos)[0]?.default;
+---
+
+<div class="portrait">
+  <div class="outline" aria-hidden="true"></div>
+  <div class="frame">
+    {
+      photo ? (
+        <Image src={photo} alt="Sanjana Aktar Maria" widths={[420, 840]} sizes="(min-width: 1000px) 420px, 260px" loading="eager" />
+      ) : (
+        <svg viewBox="0 0 420 600" aria-hidden="true">
+          <ellipse cx="210" cy="254" rx="74" ry="86" />
+          <ellipse cx="210" cy="556" rx="172" ry="190" />
+        </svg>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+    width: 260px;
+    aspect-ratio: 420 / 600;
+  }
+  .frame,
+  .outline {
+    border-radius: 50% 50% 6.667% 6.667% / 35% 35% 4.667% 4.667%;
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(var(--portrait-top), var(--portrait-bottom));
+  }
+  .frame svg,
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  ellipse {
+    fill: var(--portrait-shape);
+  }
+  .outline {
+    display: none;
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--violet);
+    transform: translate(5.238%, -3%);
+    animation: outline-drift 8s ease-in-out infinite;
+  }
+  @media (min-width: 1000px) {
+    .portrait {
+      width: 100%;
+      max-width: 420px;
+    }
+    .outline {
+      display: block;
+    }
+  }
+  @keyframes outline-drift {
+    50% { translate: 10px -10px; }
+  }
+</style>

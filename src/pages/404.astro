@@ -1,0 +1,40 @@
+---
+import Background from '../components/effects/Background.astro';
+import Button from '../components/ui/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found">
+  <section class="missing">
+    <Background />
+    <div class="container inner">
+      <h1>This page is not here</h1>
+      <p>It may have moved, or the address has a typo.</p>
+      <Button href="/">Go to the Home page</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .missing {
+    position: relative;
+    overflow: clip;
+  }
+  .inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    min-height: 640px;
+    padding-block: 112px 96px;
+  }
+  h1 {
+    font-size: clamp(2.125rem, 1.2rem + 3.6vw, 3.5rem);
+    line-height: 1.25;
+  }
+  p {
+    color: var(--text-secondary);
+  }
+</style>

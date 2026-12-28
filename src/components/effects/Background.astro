@@ -1,0 +1,216 @@
+---
+/**
+ * The living background: drifting glows over a dot grid. The Home banner adds
+ * a spotlight on the dots, the research network and the three threads.
+ * Everything runs on one 8 second loop and rests when off screen.
+ */
+import Network from './Network.astro';
+import Threads from './Threads.astro';
+
+interface Props {
+  full?: boolean;
+}
+
+const { full = false } = Astro.props;
+
+const wideThreads = [
+  'M1440 600C1240 600 1180 824 900 830C600 836 80 772 40 900',
+  'M1440 626C1250 626 1190 842 910 848C610 854 96 794 54 900',
+  'M1440 652C1260 652 1200 860 920 866C620 872 112 816 68 900',
+];
+const narrowThreads = [
+  'M-5 58C65 70 125 92 215 70C295 50 335 8 395 0',
+  'M-5 74C65 86 125 108 215 86C295 66 335 24 395 16',
+  'M-5 90C65 102 125 124 215 102C295 82 335 40 395 32',
+];
+---
+
+<div class:list={['background', { full }]} data-background aria-hidden="true">
+  <div class="glow violet"></div>
+  <div class="glow rose"></div>
+  {full && <div class="glow teal" />}
+  <div class="glow amber"></div>
+  <div class="dots"></div>
+  {full && <div class="dots lit" data-spotlight />}
+  <div class="fade"></div>
+  {full && <Network />}
+  {full && <Threads class="threads-wide" viewBox="0 600 1440 300" paths={wideThreads} lights />}
+  {full && <Threads class="threads-narrow" viewBox="0 0 390 130" paths={narrowThreads} lights />}
+</div>
+
+<script>
+  import '../../scripts/background';
+</script>
+
+<style>
+  .background {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .background[data-paused] :global(*) {
+    animation-play-state: paused !important;
+  }
+
+  /* Glows. Sizes and places follow the phone frame, then the desktop frame. */
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    animation: 8s ease-in-out infinite;
+  }
+  .violet {
+    top: -60px;
+    left: calc(50% - 255px);
+    width: 624px;
+    height: 624px;
+    background: radial-gradient(closest-side, var(--glow-violet), transparent);
+    animation-name: glow-violet;
+  }
+  .rose {
+    top: 520px;
+    left: calc(50% - 445px);
+    width: 508px;
+    height: 508px;
+    background: radial-gradient(closest-side, var(--glow-rose), transparent);
+    animation-name: glow-rose;
+  }
+  .teal {
+    display: none;
+    background: radial-gradient(closest-side, var(--glow-teal), transparent);
+    animation-name: glow-teal;
+  }
+  .amber {
+    top: 760px;
+    left: calc(50% - 85px);
+    width: 448px;
+    height: 448px;
+    background: radial-gradient(closest-side, var(--glow-amber), transparent);
+    animation-name: glow-amber;
+  }
+
+  .dots {
+    --dot-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Crect width='2' height='2'/%3E%3C/svg%3E");
+    position: absolute;
+    inset: 0;
+    background: var(--dot);
+    -webkit-mask: var(--dot-shape) 20px 20px / 36px 36px;
+    mask: var(--dot-shape) 20px 20px / 36px 36px;
+  }
+  .lit {
+    display: none;
+  }
+
+  .fade {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 120px;
+    background: linear-gradient(transparent, var(--bg));
+  }
+
+  .background :global(.network),
+  .background :global(.threads-wide) {
+    display: none;
+  }
+  .background :global(.threads-narrow) {
+    position: absolute;
+    bottom: -12px;
+    left: 0;
+    height: 130px;
+  }
+
+  @media (min-width: 1000px) {
+    .violet {
+      top: -120px;
+      left: calc(50% - 130px);
+      width: 1040px;
+      height: 1040px;
+    }
+    .rose {
+      top: 510px;
+      left: calc(50% - 1070px);
+      width: 820px;
+      height: 820px;
+    }
+    .teal {
+      display: block;
+      top: 660px;
+      left: calc(50% - 350px);
+      width: 660px;
+      height: 660px;
+    }
+    .amber {
+      top: 500px;
+      left: calc(50% + 310px);
+      width: 640px;
+      height: 640px;
+    }
+
+    /* A second, violet set of dots, seen only through a soft moving circle. */
+    .lit {
+      --x: calc(50% + var(--ax) * (1 - var(--follow)) + var(--px) * var(--follow));
+      --y: calc(var(--ay) * (1 - var(--follow)) + var(--py) * var(--follow));
+      display: block;
+      background: var(--violet);
+      -webkit-mask:
+        var(--dot-shape) 20px 20px / 36px 36px,
+        radial-gradient(circle 260px at var(--x) var(--y), #000, transparent);
+      -webkit-mask-composite: source-in;
+      mask:
+        var(--dot-shape) 20px 20px / 36px 36px,
+        radial-gradient(circle 260px at var(--x) var(--y), #000, transparent);
+      mask-composite: intersect;
+      animation: spotlight 8s ease-in-out infinite;
+      transition:
+        --follow var(--slow) ease,
+        --px var(--fast) linear,
+        --py var(--fast) linear;
+    }
+
+    .background :global(.network),
+    .background :global(.threads-wide) {
+      display: block;
+    }
+    .background :global(.threads-wide) {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 300px;
+    }
+    .background :global(.threads-narrow) {
+      display: none;
+    }
+    .fade {
+      height: 160px;
+    }
+  }
+
+  @property --ax { syntax: '<length>'; inherits: true; initial-value: 430px; }
+  @property --ay { syntax: '<length>'; inherits: true; initial-value: 250px; }
+  @property --px { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --py { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --follow { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+  @keyframes spotlight {
+    0%, 100% { --ax: 430px; --ay: 250px; }
+    25% { --ax: 100px; --ay: 640px; }
+    50% { --ax: -500px; --ay: 720px; }
+    75% { --ax: -360px; --ay: 200px; }
+  }
+  /* Percentages are of each glow's own size, so both frames share them. */
+  @keyframes glow-violet {
+    50% { translate: -15.385% 8.654%; scale: 1.18; }
+  }
+  @keyframes glow-rose {
+    50% { translate: 31.7% -19.5%; scale: 0.82; }
+  }
+  @keyframes glow-teal {
+    37.5% { translate: 51.5% -13.6%; }
+    75% { translate: 18.2% -25.8%; }
+  }
+  @keyframes glow-amber {
+    50% { translate: -43.75% -37.5%; scale: 1.35; }
+  }
+</style>

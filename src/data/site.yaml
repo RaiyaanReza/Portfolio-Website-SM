@@ -1,0 +1,32 @@
+# Words and links used across the whole site. Change them here.
+site:
+  name: Sanjana Maria
+  fullName: Sanjana Aktar Maria
+  tagline: AI for Bengali
+  description: Research by Sanjana Aktar Maria on small language models, retrieval and visual reasoning for Bengali.
+  email: sanjana.maria@northsouth.edu
+  openTo: PhD positions and ML roles
+  cv: /files/cv.pdf # save the CV as public/files/cv.pdf
+
+  nav:
+    - { label: Research, href: /research/ }
+    - { label: Experience, href: /experience/ }
+    - { label: About, href: /about/ }
+
+  links:
+    - { label: Google Scholar, url: 'https://scholar.google.com/citations?user=GTvcQ4QAAAAJ&hl=en' }
+    - { label: LinkedIn, url: '' } # add the address here and the link appears
+    - { label: GitHub, url: 'https://github.com/SanjanaMaria' }
+
+  home:
+    status: Open to PhD positions and ML roles
+    headline: [Making AI work, for Bengali]
+    circled: Bengali # this word of the headline gets the hand-drawn loop
+    intro: I work on small models, retrieval and visual reasoning, and I look for where they fail.
+    buttons:
+      - { label: Read the research, href: /research/ }
+      - { label: See what I build, href: '#build' }
+    topics:
+      - { label: Education, thread: small-models }
+      - { label: Agriculture, thread: grounded-retrieval }
+      - { label: Geometry, thread: visual-reasoning }

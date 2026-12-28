@@ -1,0 +1,212 @@
+---
+import { getSite, threadColour } from '../../data/get-site';
+import Background from '../effects/Background.astro';
+import Button from '../ui/Button.astro';
+import StatusPill from '../ui/StatusPill.astro';
+import TopicChip from '../ui/TopicChip.astro';
+import Portrait from './Portrait.astro';
+
+const { home, fullName } = await getSite();
+
+/** Splits a headline line around the word that gets the hand-drawn loop. */
+const parts = (line: string) => {
+  const at = home.circled ? line.indexOf(home.circled) : -1;
+  return at < 0
+    ? { before: line, word: '', after: '' }
+    : { before: line.slice(0, at), word: home.circled, after: line.slice(at + home.circled.length) };
+};
+---
+
+<section class="banner">
+  <Background full />
+  <div class="container inner">
+    <div class="copy">
+      <StatusPill>{home.status}</StatusPill>
+      <h1>
+        <span class="name">{fullName}</span>{' '}
+        <span class="headline">
+          {
+            home.headline.map((line) => {
+              const { before, word, after } = parts(line);
+              return (
+                <span class="line">
+                  {before}
+                  {word && (
+                    <span class="circled">
+                      {word}
+                      <svg class="loop wide" viewBox="0 0 339 104" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M169.5 7.3C67.8 4.2 1.7 25 6.8 54.1C11.9 87.4 101.7 100.9 189.8 97.8C284.8 94.6 337.3 77 332.2 48.9C327.1 17.7 230.5 1 115.3 13.5" />
+                      </svg>
+                      <svg class="loop narrow" viewBox="0 0 189 61" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M118 2.41C36.29-4.04-2.63 17.71 1.56 35.15C7.83 61.32 104.39 63.81 156.92 53.84C203.62 41.38 195.83 12.72 137.46 5.25C110.22 2.41 75.2 4.56 55.74 8.85" />
+                      </svg>
+                    </span>
+                  )}
+                  {after}{' '}
+                </span>
+              );
+            })
+          }
+        </span>
+      </h1>
+      <p class="intro">{home.intro}</p>
+      <div class="buttons">
+        {
+          home.buttons.map((button, i) => (
+            <Button href={button.href} variant={i === 0 ? 'filled' : 'outline'}>
+              {button.label}
+            </Button>
+          ))
+        }
+      </div>
+      <ul class="topics">
+        {
+          home.topics.map((topic) => (
+            <li>
+              <TopicChip colour={threadColour[topic.thread]}>{topic.label}</TopicChip>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <Portrait />
+  </div>
+</section>
+
+<style>
+  .banner {
+    position: relative;
+    overflow: clip;
+  }
+  .inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 36px;
+    padding-block: 112px 96px;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    max-width: 594px;
+    padding-inline: 4px;
+    container-type: inline-size;
+  }
+  h1 {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .name {
+    font-family: var(--font-body);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 30px;
+  }
+  .headline {
+    display: block;
+    /* 44px on the phone frame, 76px on the desktop one. */
+    font-size: clamp(2rem, 13.1cqw - 2px, 4.75rem);
+    line-height: 1.24;
+  }
+  .line {
+    display: block;
+  }
+  .circled {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .loop {
+    position: absolute;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--rose);
+    stroke-linecap: round;
+  }
+  .loop path {
+    vector-effect: non-scaling-stroke;
+  }
+  .wide {
+    display: none;
+  }
+  .narrow {
+    top: -1.8%;
+    left: -5.8%;
+    width: 114.5%;
+    height: 112%;
+    stroke-width: 2.5;
+  }
+  .intro {
+    max-width: 540px;
+    color: var(--text-secondary);
+    font-size: 1.0625rem;
+    line-height: 28px;
+  }
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    padding-top: 6px;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (min-width: 700px) {
+    .buttons {
+      flex-direction: row;
+      gap: 14px;
+      width: auto;
+      padding-top: 0;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .inner {
+      grid-template-columns: 594fr 162fr 420fr 24fr;
+      align-items: start;
+      justify-items: start;
+      gap: 0;
+      min-height: 900px;
+      padding-block: 164px 72px;
+    }
+    .copy {
+      gap: 28px;
+      padding: 16px 0 0;
+    }
+    h1 {
+      gap: 10px;
+    }
+    .intro {
+      max-width: 500px;
+      font-size: 1.1875rem;
+      line-height: 31px;
+    }
+    .topics {
+      gap: 12px;
+    }
+    .inner > :global(.portrait) {
+      grid-column: 3;
+    }
+    .wide {
+      display: block;
+      top: -4.5%;
+      left: -9.3%;
+      width: 118.5%;
+      height: 110.4%;
+      stroke-width: 3;
+    }
+    .narrow {
+      display: none;
+    }
+  }
+</style>

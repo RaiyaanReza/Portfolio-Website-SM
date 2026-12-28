@@ -1,0 +1,167 @@
+---
+/** The research network behind the Home banner: nodes swell as light passes. */
+import { edges, nodes, ripples } from './network-data';
+---
+
+<svg class="network" viewBox="0 0 1440 900" width="1440" height="900" fill="none" aria-hidden="true">
+  <g class="drift">
+    <path d={edges} transform="translate(45 109)" style="stroke: var(--line)"></path>
+    {
+      nodes.map((node) => (
+        <circle
+          class="node"
+          cx={node.x}
+          cy={node.y}
+          r="3.5"
+          style={`fill: var(--${node.colour}); animation-delay: ${node.delay}s`}
+        />
+      ))
+    }
+    <circle cx="640" cy="862" r="2.5" style="fill: var(--violet)"></circle>
+    {
+      ripples.map((ring) => (
+        <circle
+          class="ripple"
+          cx={ring.x}
+          cy={ring.y}
+          r="8.25"
+          stroke-width="1.5"
+          style={`stroke: var(--${ring.colour}); animation-delay: ${ring.delay}s`}
+        />
+      ))
+    }
+    <circle class="pulse teal" cx="720" cy="135" r="5"></circle>
+    <circle class="pulse rose" cx="890" cy="112" r="5"></circle>
+    <circle class="pulse amber" cx="878" cy="862" r="5"></circle>
+    <circle class="pulse violet" cx="80" cy="470" r="5"></circle>
+  </g>
+</svg>
+
+<style>
+  .network {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 720px);
+    max-width: none;
+    overflow: visible;
+  }
+  .drift {
+    animation: network-drift 8s ease-in-out infinite;
+  }
+  .node,
+  .ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node {
+    animation: node-swell 8s linear infinite;
+  }
+  .ripple {
+    opacity: 0;
+    animation:
+      ripple-show 8s linear infinite,
+      ripple-grow 8s linear infinite;
+  }
+  .pulse {
+    opacity: 0;
+    fill: currentColor;
+    filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 3px currentColor);
+  }
+  .teal {
+    color: var(--teal);
+    animation:
+      teal-move 8s linear infinite,
+      teal-show 8s ease-in-out infinite;
+  }
+  .rose {
+    color: var(--rose);
+    animation:
+      rose-move 8s linear infinite,
+      rose-show 8s ease-in-out infinite;
+  }
+  .amber {
+    color: var(--amber);
+    animation:
+      amber-move 8s linear infinite,
+      amber-show 8s ease-in-out infinite;
+  }
+  .violet {
+    color: var(--violet);
+    animation:
+      violet-move 8s linear infinite,
+      violet-show 8s ease-in-out infinite;
+  }
+
+  @keyframes network-drift {
+    25% { translate: 8px -7px; }
+    50% { translate: -2px 8px; }
+    75% { translate: -8px 3px; }
+  }
+  @keyframes node-swell {
+    0% { transform: scale(1); animation-timing-function: ease-out; }
+    2.75% { transform: scale(2.3); animation-timing-function: ease-in-out; }
+    10.5%, 100% { transform: scale(1); }
+  }
+  @keyframes ripple-show {
+    0%, 36.875% { opacity: 0; animation-timing-function: ease-out; }
+    38.5% { opacity: 0.9; }
+    49.375%, 100% { opacity: 0; }
+  }
+  @keyframes ripple-grow {
+    0%, 37.5% { transform: scale(0.4); animation-timing-function: ease-out; }
+    49.375%, 100% { transform: scale(3.8); }
+  }
+
+  /* Each light hops from node to node along the lines. */
+  @keyframes teal-move {
+    0%, 3.75% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+    9.375% { transform: translate(80px, 70px); animation-timing-function: ease-in-out; }
+    15% { transform: translate(45px, 183px); animation-timing-function: ease-in-out; }
+    20.625% { transform: translate(122px, 295px); animation-timing-function: ease-in-out; }
+    26.25% { transform: translate(52px, 387px); animation-timing-function: ease-in-out; }
+    31.875% { transform: translate(132px, 497px); animation-timing-function: ease-in-out; }
+    37.5%, 100% { transform: translate(40px, 613px); }
+  }
+  @keyframes rose-move {
+    0%, 30% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+    35.25% { transform: translate(122px, 26px); animation-timing-function: ease-in-out; }
+    40.5% { transform: translate(240px, -2px); animation-timing-function: ease-in-out; }
+    45.75% { transform: translate(365px, 30px); animation-timing-function: ease-in-out; }
+    51% { transform: translate(486px, 92px); animation-timing-function: ease-in-out; }
+    56.25% { transform: translate(458px, 220px); animation-timing-function: ease-in-out; }
+    61.5% { transform: translate(512px, 350px); animation-timing-function: ease-in-out; }
+    66.75%, 100% { transform: translate(446px, 454px); }
+  }
+  @keyframes amber-move {
+    0%, 60% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+    66.875% { transform: translate(130px, -44px); animation-timing-function: ease-in-out; }
+    73.75% { transform: translate(284px, -10px); animation-timing-function: ease-in-out; }
+    80.625% { transform: translate(418px, -50px); animation-timing-function: ease-in-out; }
+    87.5%, 100% { transform: translate(516px, -160px); }
+  }
+  @keyframes violet-move {
+    0%, 20% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+    28.75% { transform: translate(-34px, -138px); animation-timing-function: ease-in-out; }
+    37.5%, 100% { transform: translate(-18px, -320px); }
+  }
+  @keyframes teal-show {
+    0%, 1.25% { opacity: 0; }
+    3.75%, 37.5% { opacity: 1; }
+    41.25%, 100% { opacity: 0; }
+  }
+  @keyframes rose-show {
+    0%, 27.5% { opacity: 0; }
+    30%, 66.75% { opacity: 1; }
+    70.5%, 100% { opacity: 0; }
+  }
+  @keyframes amber-show {
+    0%, 57.5% { opacity: 0; }
+    60%, 87.5% { opacity: 1; }
+    91.25%, 100% { opacity: 0; }
+  }
+  @keyframes violet-show {
+    0%, 17.5% { opacity: 0; }
+    20%, 37.5% { opacity: 1; }
+    41.25%, 100% { opacity: 0; }
+  }
+</style>

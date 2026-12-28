@@ -1,0 +1,24 @@
+<p class="status"><span class="dot" aria-hidden="true"></span><slot /></p>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border: 1px solid var(--teal-line);
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 20px;
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>

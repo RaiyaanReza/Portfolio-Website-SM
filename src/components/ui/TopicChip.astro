@@ -1,0 +1,30 @@
+---
+interface Props {
+  /** A CSS colour, usually the thread's. */
+  colour: string;
+}
+const { colour } = Astro.props;
+---
+
+<span class="chip"><span class="dot" style={`background: ${colour}`} aria-hidden="true"></span><slot /></span>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+</style>

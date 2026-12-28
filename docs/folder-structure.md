@@ -1,6 +1,6 @@
 # Folder structure
 
-The folders exist now and are empty. Code goes into them during the build.
+Code goes into these folders phase by phase. A folder with nothing in it yet holds an empty `.gitkeep` file.
 
 ```
 .
@@ -17,6 +17,7 @@ The folders exist now and are empty. Code goes into them during the build.
     ├── data/             Short facts: profile, links, threads, experience, awards
     ├── components/
     │   ├── layout/       Navbar, mobile menu, footer, "On this page" rail
+    │   ├── home/         The sections of the Home page
     │   ├── ui/           Buttons, chips, status pills
     │   ├── research/     Paper cards, research map, filters
     │   ├── paper/        The sections of a paper page

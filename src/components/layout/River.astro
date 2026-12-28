@@ -1,0 +1,125 @@
+---
+/**
+ * The drawing above the footer's last line: the three threads end as a river
+ * beside paddy. Lines stretch with the screen; the plants keep their shape.
+ */
+const grains = (points: number[][]) => points.map(([cx, cy]) => ({ cx, cy }));
+
+const big = {
+  stem: 'M108.9 92.9C94.2 103.4 90 126.5 90 158C87.9 130.7 77.4 111.8 64.8 105.5',
+  grains: grains([[100.4, 99.1], [104.6, 102.25], [108.8, 105.4], [113, 108.55]]),
+  box: { x: 64, y: 92, w: 51, h: 67 },
+};
+const small = {
+  stem: 'M254.4 108.4C243.2 116.4 240 134 240 158C238.4 137.2 230.4 122.8 220.8 118',
+  grains: grains([[248.4, 113.6], [251.6, 116], [254.8, 118.4], [258, 120.8]]),
+  box: { x: 220, y: 107, w: 41, h: 52 },
+};
+const bigPhone = {
+  stem: 'M58.9 32.9C44.2 43.4 40 66.5 40 98C37.9 70.7 27.4 51.8 14.8 45.5',
+  grains: grains([[50.4, 39.1], [54.6, 42.25], [58.8, 45.4], [63, 48.55]]),
+  box: { x: 14, y: 32, w: 51, h: 67 },
+};
+const smallPhone = {
+  stem: 'M164.4 48.4C153.2 56.4 150 74 150 98C148.4 77.2 140.4 62.8 130.8 58',
+  grains: grains([[158.4, 53.6], [161.6, 56], [164.8, 58.4], [168, 60.8]]),
+  box: { x: 130, y: 47, w: 40, h: 52 },
+};
+
+const views = [
+  {
+    name: 'wide',
+    width: 1440,
+    height: 170,
+    stroke: 2.5,
+    lines: [
+      'M0 20C300 10 520 93.5 760 93.5C1010 93.5 1180 42.5 1440 68',
+      'M0 46C300 40 520 93.5 760 96.5C1010 96.5 1180 46.5 1440 73',
+      'M0 72C300 70 520 93.5 760 99.5C1010 99.5 1180 50.5 1440 78',
+    ],
+    plants: [
+      ...[0, 330, 990, 1270].map((dx) => ({ ...big, dx })),
+      ...[0, 660, 1010].map((dx) => ({ ...small, dx })),
+    ],
+  },
+  {
+    name: 'narrow',
+    width: 390,
+    height: 110,
+    stroke: 2,
+    lines: [
+      'M0 20C81.25 10 140.83 60.5 205.83 60.5C273.54 60.5 319.58 27.5 390 44',
+      'M0 46C81.25 40 140.83 60.5 205.83 63.5C273.54 63.5 319.58 31.5 390 49',
+      'M0 72C81.25 70 140.83 60.5 205.83 66.5C273.54 66.5 319.58 35.5 390 54',
+    ],
+    plants: [
+      ...[0, 260].map((dx) => ({ ...bigPhone, dx })),
+      ...[0, 200].map((dx) => ({ ...smallPhone, dx })),
+    ],
+  },
+];
+const threadColours = ['var(--rose)', 'var(--teal)', 'var(--amber)'];
+---
+
+{
+  views.map((view) => (
+    <div class={`river ${view.name}`} aria-hidden="true">
+      <svg class="lines" viewBox={`0 0 ${view.width} ${view.height}`} preserveAspectRatio="none">
+        {view.lines.map((d, i) => (
+          <path
+            d={d}
+            fill="none"
+            stroke-width={view.stroke}
+            stroke-linecap="round"
+            vector-effect="non-scaling-stroke"
+            style={`stroke: ${threadColours[i]}`}
+          />
+        ))}
+      </svg>
+      {view.plants.map((plant) => (
+        <svg
+          class="plant"
+          width={plant.box.w}
+          height={plant.box.h}
+          viewBox={`${plant.box.x} ${plant.box.y} ${plant.box.w} ${plant.box.h}`}
+          style={`left: ${(((plant.box.x + plant.dx) / view.width) * 100).toFixed(3)}%; top: ${plant.box.y}px`}
+        >
+          <path d={plant.stem} fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke: var(--line)" />
+          {plant.grains.map((grain) => (
+            <circle cx={grain.cx} cy={grain.cy} r="2" opacity="0.7" style="fill: var(--amber)" />
+          ))}
+        </svg>
+      ))}
+    </div>
+  ))
+}
+
+<style>
+  .river {
+    position: relative;
+    overflow: hidden;
+  }
+  .lines {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+  .plant {
+    position: absolute;
+  }
+  .narrow {
+    height: 110px;
+  }
+  .wide {
+    display: none;
+    height: 170px;
+  }
+  @media (min-width: 700px) {
+    .narrow {
+      display: none;
+    }
+    .wide {
+      display: block;
+    }
+  }
+</style>

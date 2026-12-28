@@ -1,0 +1,84 @@
+---
+/**
+ * The three research threads drawn as flowing lines, rose, teal and amber.
+ * They stretch to the width given to them.
+ */
+interface Props {
+  viewBox: string;
+  /** One path each for small models, grounded retrieval and visual reasoning. */
+  paths: string[];
+  class?: string;
+  /** A small light travels along each thread. */
+  lights?: boolean;
+}
+
+const { viewBox, paths, class: extra, lights = false } = Astro.props;
+const colours = ['var(--rose)', 'var(--teal)', 'var(--amber)'];
+---
+
+<svg class:list={['threads', extra]} viewBox={viewBox} preserveAspectRatio="none" fill="none" aria-hidden="true">
+  {
+    paths.map((d, i) => (
+      <path
+        d={d}
+        stroke-width="2.5"
+        stroke-linecap="round"
+        vector-effect={lights ? undefined : 'non-scaling-stroke'}
+        style={`stroke: ${colours[i]}`}
+      />
+    ))
+  }
+  {
+    lights &&
+      paths.map((d, i) => (
+        <path
+          class="light"
+          d={d}
+          pathLength="1"
+          stroke-width="4"
+          stroke-linecap="round"
+          style={`stroke: ${colours[i]}; color: ${colours[i]}; animation-delay: ${i * 2.1}s`}
+        />
+      ))
+  }
+</svg>
+
+<style>
+  .threads {
+    display: block;
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+  }
+  .light {
+    opacity: 0;
+    filter: drop-shadow(0 0 8px currentColor);
+    animation:
+      light-show 8s linear infinite,
+      light-run 8s linear infinite;
+  }
+  @keyframes light-show {
+    0% { opacity: 0; }
+    4.375% { opacity: 0; animation-timing-function: ease-in-out; }
+    7.5% { opacity: 1; }
+    43.75% { opacity: 1; animation-timing-function: ease-in-out; }
+    46.25%, 100% { opacity: 0; }
+  }
+  @keyframes light-run {
+    0% { stroke-dasharray: 0 1; stroke-dashoffset: 0; visibility: hidden; }
+    5% { stroke-dasharray: 0 1; stroke-dashoffset: 0; visibility: hidden; animation-timing-function: step-end; }
+    11.25% {
+      stroke-dasharray: 0.0647 1;
+      stroke-dashoffset: 0;
+      visibility: visible;
+      animation-timing-function: cubic-bezier(0.432, 0, 0.638, 0.763);
+    }
+    40% {
+      stroke-dasharray: 0.0647 1;
+      stroke-dashoffset: -0.9353;
+      visibility: visible;
+      animation-timing-function: cubic-bezier(0.306, 0.628, 0.635, 1);
+    }
+    46.25%, 100% { stroke-dasharray: 0 1; stroke-dashoffset: -1; visibility: hidden; }
+  }
+</style>

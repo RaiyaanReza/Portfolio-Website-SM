@@ -1,0 +1,140 @@
+---
+import { getSite } from '../../data/get-site';
+import Brand from '../ui/Brand.astro';
+import Button from '../ui/Button.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+
+const site = await getSite();
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="navbar container">
+    <Brand />
+    <div class="end">
+      <nav aria-label="Main">
+        <ul class="links">
+          {
+            site.nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="actions">
+        <ThemeToggle />
+        <Button href={site.cv} size="small" class="wide">CV</Button>
+        <Button href="#contact" size="small" variant="outline" class="wide">Contact</Button>
+        <button
+          type="button"
+          class="menu-button"
+          aria-label="Open menu"
+          data-menu-open
+          {...{ command: 'show-modal', commandfor: 'site-menu' }}
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: absolute;
+    top: var(--header-top);
+    left: 0;
+    right: 0;
+    z-index: 10;
+  }
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    padding: 0 8px 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: var(--card);
+  }
+  .end,
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  nav,
+  .navbar :global(.wide) {
+    display: none;
+  }
+  .menu-button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--violet);
+    cursor: pointer;
+  }
+  .menu-button span {
+    width: 18px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--on-violet);
+  }
+
+  @media (min-width: 900px) {
+    .navbar {
+      height: 68px;
+      padding: 0 12px 0 28px;
+      border-radius: 999px;
+    }
+    .end {
+      gap: 36px;
+    }
+    .actions {
+      gap: 10px;
+    }
+    nav {
+      display: block;
+    }
+    .navbar :global(.wide) {
+      display: inline-flex;
+    }
+    .menu-button {
+      display: none;
+    }
+  }
+
+  .links {
+    display: flex;
+    gap: 36px;
+  }
+  .links a {
+    padding-block: 4px;
+    background: linear-gradient(currentColor 0 0) left bottom / 0 1.5px no-repeat;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+    transition:
+      background-size var(--medium) var(--ease-out),
+      color var(--fast);
+  }
+  .links a:hover {
+    background-size: 100% 1.5px;
+    color: var(--text);
+  }
+  .links a[aria-current='page'] {
+    color: var(--violet);
+  }
+</style>

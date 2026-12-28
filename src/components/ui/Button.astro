@@ -1,0 +1,58 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & {
+  variant?: 'filled' | 'outline';
+  size?: 'regular' | 'small';
+};
+
+const { variant = 'filled', size = 'regular', class: extra, ...attrs } = Astro.props;
+---
+
+<a class:list={['button', variant, size, extra]} {...attrs}><slot /></a>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 26px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      translate var(--fast) var(--ease-out),
+      scale var(--fast) var(--ease-out),
+      background-color var(--fast);
+  }
+  .small {
+    min-height: 44px;
+    padding: 0 22px;
+  }
+  .filled {
+    background: var(--violet);
+    color: var(--on-violet);
+  }
+  .outline {
+    border-color: var(--violet);
+    color: var(--violet);
+  }
+  .filled:hover {
+    background: color-mix(in srgb, var(--violet) 86%, var(--text));
+  }
+  .outline:hover {
+    background: color-mix(in srgb, var(--violet) 14%, transparent);
+  }
+  .button:hover {
+    translate: 0 -1px;
+  }
+  .button:active {
+    translate: 0;
+    scale: 0.97;
+  }
+</style>

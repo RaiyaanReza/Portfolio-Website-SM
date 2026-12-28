@@ -1,0 +1,87 @@
+---
+import { getSite } from '../../data/get-site';
+import River from './River.astro';
+
+const site = await getSite();
+const [mailbox, domain] = site.email.split('@');
+const links = site.links.filter((link) => link.url);
+---
+
+<footer class="footer" id="contact">
+  <div class="container contact">
+    <p class="open-to">{site.openTo}</p>
+    <a class="email" href={`mailto:${site.email}`}>{mailbox}@<wbr />{domain}</a>
+    <ul class="links">
+      {links.map((link) => (
+        <li>
+          <a href={link.url}>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <River />
+  <div class="container fine">
+    <p>© {new Date().getFullYear()} {site.fullName} · {site.tagline}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--card);
+  }
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 48px 4px 0;
+  }
+  .open-to {
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 20px;
+  }
+  .email {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 0.9rem + 3.6vw, 3.5rem);
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--fast);
+  }
+  .email:hover {
+    color: var(--violet);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .links a {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .fine {
+    padding: 12px 4px 24px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 20px;
+  }
+  @media (min-width: 700px) {
+    .contact {
+      padding: 72px 0 0;
+    }
+    .fine {
+      padding-inline: 0;
+    }
+  }
+</style>
