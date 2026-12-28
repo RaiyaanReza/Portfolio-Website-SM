@@ -1,0 +1,62 @@
+---
+/** A button that copies the text of an element on the page, and says that it did. */
+import Button from './Button.astro';
+
+interface Props {
+  /** The id of the element whose text is copied. */
+  from: string;
+  label: string;
+  /** What is copied, for screen readers. */
+  what: string;
+  variant?: 'filled' | 'outline';
+  size?: 'regular' | 'small';
+}
+
+const { from, label, what, variant = 'filled', size = 'regular' } = Astro.props;
+---
+
+<copy-button data-from={from} data-what={what} data-needs-js>
+  <Button variant={variant} size={size}>{label}</Button>
+  <span class="sr-only" aria-live="polite"></span>
+</copy-button>
+
+<script>
+  class CopyButton extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const status = this.querySelector('[aria-live]')!;
+      const label = button.textContent!;
+      let timer: number | undefined;
+
+      button.addEventListener('click', async () => {
+        const source = document.getElementById(this.dataset.from!);
+        if (!source) return;
+        const what = this.dataset.what!;
+        // Keep the width, so the buttons beside this one do not move.
+        button.style.minWidth = `${button.offsetWidth}px`;
+        try {
+          await navigator.clipboard.writeText(source.textContent!.trim());
+          button.textContent = 'Copied';
+          status.textContent = `${what} copied`;
+        } catch {
+          // No clipboard access: select the text so it can be copied by hand.
+          getSelection()?.selectAllChildren(source);
+          button.textContent = 'Selected';
+          status.textContent = `${what} selected. Copy it with your keyboard or menu.`;
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.textContent = label;
+          status.textContent = '';
+        }, 2000);
+      });
+    }
+  }
+  customElements.define('copy-button', CopyButton);
+</script>
+
+<style>
+  copy-button {
+    display: inline-flex;
+  }
+</style>

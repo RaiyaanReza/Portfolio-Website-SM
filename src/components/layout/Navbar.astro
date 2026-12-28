@@ -27,7 +27,7 @@ const path = Astro.url.pathname;
       </nav>
       <div class="actions">
         <ThemeToggle />
-        <Button href={site.cv} size="small" class="wide">CV</Button>
+        {site.cvReady && <Button href={site.cv} size="small" class="wide">CV</Button>}
         <Button href="#contact" size="small" variant="outline" class="wide">Contact</Button>
         <button
           type="button"

@@ -1,0 +1,350 @@
+---
+/**
+ * Threads, the methods in each, and the papers. Wide screens draw the three as
+ * a map and a thread can be picked out; narrow ones stack them as cards.
+ */
+import { getPapers, getThreads, statusLabel } from '../../data/research';
+
+const threads = await getThreads();
+const papers = await getPapers();
+
+/* Lines from the methods to each paper. These two sizes match the styles below. */
+const node = 56;
+const space = 10;
+const fan = (count: number) => {
+  const height = count * node + (count - 1) * space;
+  const paths = Array.from({ length: count }, (_, i) => {
+    const y = node / 2 + i * (node + space);
+    return `M0 ${height / 2}C50 ${height / 2} 50 ${y} 100 ${y}`;
+  });
+  return { height, paths };
+};
+---
+
+<research-map class="map">
+  <p class="heads mono" aria-hidden="true">
+    <span>Thread</span><span></span><span>Methods</span><span></span><span>Papers</span>
+  </p>
+  <ul class="lanes">
+    {
+      threads.map((thread) => {
+        const own = papers.filter((paper) => paper.thread.id === thread.id);
+        const lines = fan(own.length);
+        return (
+          <li class="lane" style={`--colour: ${thread.css}`}>
+            <div class="thread">
+              <h3 class="name">
+                <span class="dot" aria-hidden="true" />
+                {thread.name}
+              </h3>
+              <button type="button" class="pick" data-needs-js aria-pressed="false">
+                <span class="sr-only">Highlight {thread.name}</span>
+              </button>
+            </div>
+            <span class="straight" aria-hidden="true" />
+            <ul class="methods" aria-label={`Methods in ${thread.name}`}>
+              {thread.methods.map((method) => (
+                <li>{method}</li>
+              ))}
+            </ul>
+            {own.length > 0 ? (
+              <svg
+                class="fan"
+                viewBox={`0 0 100 ${lines.height}`}
+                height={lines.height}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {lines.paths.map((d) => (
+                  <path d={d} vector-effect="non-scaling-stroke" />
+                ))}
+              </svg>
+            ) : (
+              <span />
+            )}
+            <ul class="papers" aria-label={`Papers in ${thread.name}`}>
+              {own.map((paper) => (
+                <li>
+                  <a href={`/research/${paper.id}/`}>
+                    <span class="title">
+                      <span class="short">{paper.data.shortName}</span>
+                      <span class="arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </span>
+                    <span class="mono status">
+                      {statusLabel[paper.data.status]}
+                      <span class="venue"> · {paper.data.venueShort}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        );
+      })
+    }
+  </ul>
+</research-map>
+
+<script>
+  class ResearchMap extends HTMLElement {
+    connectedCallback() {
+      const lanes = [...this.querySelectorAll<HTMLElement>('.lane')];
+      const buttons = lanes.map((lane) => lane.querySelector<HTMLButtonElement>('.pick')!);
+
+      /** Picks one thread out, or none. */
+      const show = (picked: HTMLElement | null) => {
+        this.toggleAttribute('data-picked', picked !== null);
+        lanes.forEach((lane, i) => {
+          lane.toggleAttribute('data-on', lane === picked);
+          buttons[i].setAttribute('aria-pressed', String(lane === picked));
+        });
+      };
+
+      buttons.forEach((button, i) =>
+        button.addEventListener('click', () => show(lanes[i].hasAttribute('data-on') ? null : lanes[i])),
+      );
+      this.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') show(null);
+      });
+    }
+  }
+  customElements.define('research-map', ResearchMap);
+</script>
+
+<style>
+  .map {
+    display: block;
+  }
+  .heads {
+    display: none;
+  }
+  .lanes {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin: 0;
+  }
+  .lane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-body);
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--colour);
+  }
+  .pick,
+  .straight,
+  .fan {
+    display: none;
+  }
+  .methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+  .methods li {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  .papers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+  }
+  .papers li {
+    border-top: 1px solid var(--line);
+  }
+  a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .title {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .status {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  .venue {
+    display: none;
+  }
+  a:hover .short {
+    color: var(--violet);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (min-width: 1000px) {
+    .map {
+      --c1: 36px;
+      --c2: 64px;
+      --columns: minmax(212px, 20.5%) var(--c1) minmax(0, 1fr) var(--c2) minmax(236px, 29.5%);
+      padding: 26px 40px 38px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--card);
+    }
+    .heads {
+      display: grid;
+      grid-template-columns: var(--columns);
+      margin-bottom: 26px;
+      color: var(--text-secondary);
+    }
+    .lanes {
+      gap: 0;
+    }
+    .lane {
+      display: grid;
+      grid-template-columns: var(--columns);
+      align-items: center;
+      gap: 0;
+      min-height: 104px;
+      padding: 16px 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    .lane + .lane {
+      border-top: 1px solid var(--line);
+    }
+    .thread {
+      position: relative;
+    }
+    .name {
+      height: 60px;
+      padding: 0 20px;
+      border: 1.5px solid var(--colour);
+      border-radius: 30px;
+      background: var(--bg);
+      font-size: 0.9375rem;
+      line-height: 20px;
+    }
+    .pick {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      border-radius: 30px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .thread:has(.pick:hover) .name,
+    .lane[data-on] .name {
+      background: color-mix(in srgb, var(--colour) 14%, var(--bg));
+    }
+    .straight {
+      display: block;
+      height: 2px;
+      background: var(--colour);
+    }
+    .methods {
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--bg);
+    }
+    .methods li {
+      padding: 7px 14px;
+      background: var(--card);
+    }
+    .fan {
+      display: block;
+      width: 100%;
+      max-width: none;
+      overflow: visible;
+    }
+    .fan path {
+      fill: none;
+      stroke: var(--colour);
+      stroke-width: 2;
+    }
+    .papers {
+      gap: 10px; /* "space" above */
+    }
+    .papers li {
+      border: 0;
+    }
+    a {
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0;
+      height: 56px; /* "node" above */
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg);
+    }
+    a:hover {
+      border-color: var(--violet);
+    }
+    .title,
+    .status {
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .short,
+    .status {
+      text-overflow: ellipsis;
+    }
+    .short {
+      overflow: hidden;
+    }
+    .arrow {
+      display: none;
+    }
+    .venue {
+      display: inline;
+    }
+    research-map[data-picked] .lane {
+      transition: opacity var(--medium);
+    }
+    research-map[data-picked] .lane:not([data-on]) {
+      opacity: 0.35;
+    }
+  }
+  @media (min-width: 1200px) {
+    .map {
+      --c1: 60px;
+      --c2: 100px;
+    }
+  }
+</style>

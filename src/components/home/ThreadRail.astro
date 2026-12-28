@@ -1,0 +1,39 @@
+---
+/** The three research threads running down the left margin of the Home page. */
+---
+
+<div class="thread-rail" aria-hidden="true">
+  <span></span><span></span><span></span>
+</div>
+
+<style>
+  .thread-rail {
+    display: none;
+  }
+  @media (min-width: 1360px) {
+    .thread-rail {
+      display: block;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      /* The banner's threads end at 48, 56 and 64 of 1440, and stretch with the screen. */
+      left: calc(100% * 48 / 1440 - 1px);
+      width: calc(100% * 16 / 1440);
+    }
+    span {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--rose);
+    }
+    span:nth-child(2) {
+      left: 50%;
+      background: var(--teal);
+    }
+    span:nth-child(3) {
+      left: 100%;
+      background: var(--amber);
+    }
+  }
+</style>

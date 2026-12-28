@@ -2,7 +2,7 @@
 
 Every change is a file saved to GitHub, and GitHub then rebuilds and publishes the site. The publish step arrives in phase 5 of the [plan](implementation-plan.md). Until then, `npm run build` runs the same check on your computer.
 
-Papers, research threads and the site details work today. The rest of the table below arrives with its pages in later phases.
+Everything in the table below works today except blog posts and extra pages, which arrive in phase 5.
 
 ## Where each thing lives
 
@@ -12,7 +12,7 @@ Papers, research threads and the site details work today. The rest of the table 
 | A blog post | `src/content/writing/<name>/index.md` |
 | An extra page | `src/content/pages/<name>/index.md` |
 | Name, status line, headline, banner buttons, email, links, tab title | `src/data/site.yaml` |
-| Portrait photo on the Home banner | `src/assets/portrait.jpg` (or `.png`, `.webp`, `.avif`) |
+| Portrait photo on Home and About | `src/assets/portrait.jpg` (or `.png`, `.webp`, `.avif`) |
 | Research threads and their methods | `src/data/threads.yaml` |
 | "What I build" | `src/data/builds.yaml` |
 | Experience, education, awards | `src/data/experience.yaml`, `education.yaml`, `awards.yaml` |
@@ -30,7 +30,7 @@ Papers, research threads and the site details work today. The rest of the table 
 
 The picture on the card is `list`, `bars`, `chunks`, `checks` or `circle`. To use your own, put it next to the text and write `figure: ./picture.svg`. With no `figure`, the card draws `list`.
 
-The paper appears by itself on the Research page, in the filters and in the "Next" links, and later under its thread on Home and the research map.
+The paper appears by itself on the Research page, in the filters and in the "Next" links, and under its thread on Home and in the research map.
 
 ### Quotes
 
@@ -108,6 +108,22 @@ Copy [the page template](templates/page.md) to `src/content/pages/<short-name>/i
 ## Add a research thread
 
 Add an entry to `src/data/threads.yaml` with `order`, `name`, `question`, `methods` and `colour`. The colours ready to use are `rose`, `teal`, `amber` and `violet`. A new colour needs a line in `src/styles/tokens.css` and in the list in `src/content.config.ts`.
+
+## Experience, education and awards
+
+- `experience.yaml`: one entry for each role, with `title`, `where`, `from` and `to`. Write months as `'2026-09'`, in quotes; `to` can be `now`. `detail` adds a sentence under the role. A `home` line with `title` and `where` also puts the role on the Home timeline. The newest role goes first by itself.
+- `education.yaml`: `title`, `where` and `when`, shown in the order written.
+- `awards.yaml`: `title`, `short` (the Home page), `text` (the Experience page) and `colour`. For a certificate or photo, save it in `src/assets/awards/` and add `photo: ../assets/awards/<file>.jpg`.
+
+## About page, skills and "What I build"
+
+- `about.yaml`: the paragraphs, what she wants to study next, what she is looking for, and languages.
+- `skills.yaml`: groups, each with `name`, `colour` and `items`.
+- `builds.yaml`: each card has `eyebrow`, `title`, `line` and `buttons`. A button has `text` and either `link` (the name of a link in the paper's file) or `url`. `paper` names a paper folder and adds "Read the story". `flow` draws four circles: start, check, yes, no.
+
+## Add the CV
+
+Save it as `public/files/cv.pdf`. The "Download CV" buttons (navbar, phone menu, Home and About) then appear by themselves. Until then they stay hidden. Use a copy without your phone number or referees, because the site and its repository are public.
 
 ## Hide something without deleting it
 

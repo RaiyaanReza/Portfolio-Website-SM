@@ -10,7 +10,7 @@ grounded-retrieval:
   order: 2
   name: Grounded retrieval
   question: Why does retrieval fail on everyday Bengali questions?
-  methods: [BM25, dense search, field-aware index, answer checks]
+  methods: [BM25, Dense search, Field-aware index, Answer checks]
   colour: teal
 
 visual-reasoning:

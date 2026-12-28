@@ -1,0 +1,74 @@
+---
+/** What she is looking for, with her address. */
+import { getSite } from '../../data/get-site';
+import Button from '../ui/Button.astro';
+import CopyButton from '../ui/CopyButton.astro';
+import HomeSection from './HomeSection.astro';
+
+const site = await getSite();
+const [mailbox, domain] = site.email.split('@');
+---
+
+<HomeSection>
+  <div class="card">
+    <h2 class="mono">What I am looking for</h2>
+    <p class="goal">{site.openTo}</p>
+    <p class="email"><a id="looking-email" href={`mailto:${site.email}`}>{mailbox}@<wbr />{domain}</a></p>
+    <div class="actions">
+      <CopyButton from="looking-email" label="Copy email" what="Email address" />
+      {site.cvReady && <Button href={site.cv} variant="outline">Download CV</Button>}
+    </div>
+  </div>
+</HomeSection>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 36px 22px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--card);
+    text-align: center;
+  }
+  h2 {
+    color: var(--teal);
+    font-family: var(--font-mono);
+  }
+  .goal {
+    font-family: var(--font-display);
+    font-size: 1.75rem; /* 28px */
+    line-height: 38px;
+    text-wrap: balance;
+  }
+  .email a {
+    color: var(--text-secondary);
+    font-size: 1.1875rem; /* 19px */
+    line-height: 31px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .email a:hover {
+    color: var(--violet);
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .card {
+      padding: 64px;
+    }
+    .goal {
+      font-size: 3.5rem; /* 56px */
+      line-height: 68px;
+    }
+    .actions {
+      flex-direction: row;
+    }
+  }
+</style>

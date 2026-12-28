@@ -42,7 +42,7 @@ const threads = [
   </nav>
 
   <div class="extras step" style={`--i: ${items.length}`}>
-    <Button href={site.cv} class="cv">Download CV</Button>
+    {site.cvReady && <Button href={site.cv} class="cv">Download CV</Button>}
     <p>{site.openTo}</p>
   </div>
 

@@ -5,6 +5,13 @@
  */
 import { Image } from 'astro:assets';
 
+interface Props {
+  /** The thin drifting arch behind the picture, on wide screens. */
+  outline?: boolean;
+}
+
+const { outline = true } = Astro.props;
+
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/portrait.{jpg,jpeg,png,webp,avif}', {
   eager: true,
 });
@@ -12,7 +19,7 @@ const photo = Object.values(photos)[0]?.default;
 ---
 
 <div class="portrait">
-  <div class="outline" aria-hidden="true"></div>
+  {outline && <div class="outline" aria-hidden="true" />}
   <div class="frame">
     {
       photo ? (

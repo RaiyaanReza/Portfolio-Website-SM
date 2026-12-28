@@ -1,0 +1,267 @@
+---
+import Portrait from '../components/home/Portrait.astro';
+import PageHeader from '../components/layout/PageHeader.astro';
+import Button from '../components/ui/Button.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
+import { getSite } from '../data/get-site';
+import { getAbout, getSkills } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const about = await getAbout();
+const groups = await getSkills();
+const site = await getSite();
+const [mailbox, domain] = site.email.split('@');
+const links = site.links.filter((link) => link.url);
+---
+
+<BaseLayout title="About" description={about.bio[0]}>
+  <PageHeader kicker={about.kicker} title={about.title} />
+
+  <section class="bio container" aria-label="About Sanjana">
+    <div class="picture"><Portrait outline={false} /></div>
+    <div class="words">
+      {about.bio.map((paragraph) => <p class="paragraph">{paragraph}</p>)}
+      <div class="box">
+        <h2 class="mono next">What I want to study next</h2>
+        <p>{about.next}</p>
+      </div>
+      <div class="box">
+        <h2 class="mono looking">Looking for</h2>
+        <p>{about.lookingFor}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="skills container" aria-labelledby="skills-heading">
+    <h2 id="skills-heading">Skills, grouped by the work that used them</h2>
+    <ul class="groups">
+      {
+        groups.map((group) => (
+          <li class="group" style={`--colour: var(--${group.colour})`}>
+            <h3>
+              <span class="dot" aria-hidden="true" />
+              {group.name}
+            </h3>
+            <ul class="chips">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="languages">Languages: {about.languages}</p>
+  </section>
+
+  <section class="contact container" aria-labelledby="contact-heading">
+    <div class="card">
+      <h2 class="mono" id="contact-heading">Contact</h2>
+      <p class="email"><a id="about-email" href={`mailto:${site.email}`}>{mailbox}@<wbr />{domain}</a></p>
+      <div class="actions">
+        {site.cvReady && <Button href={site.cv}>Download CV</Button>}
+        <CopyButton from="about-email" label="Copy email" what="Email address" variant={site.cvReady ? 'outline' : 'filled'} />
+        {
+          links.map((link) => (
+            <Button href={link.url} variant="outline">
+              {link.label}
+            </Button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bio {
+    display: grid;
+    gap: 28px;
+    padding: 24px 4px 20px;
+  }
+  .picture {
+    justify-self: center;
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .paragraph {
+    line-height: 28px;
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+    line-height: 28px;
+  }
+  .next,
+  .looking,
+  .contact h2 {
+    font-family: var(--font-mono);
+  }
+  .next,
+  .contact h2 {
+    color: var(--teal);
+  }
+  .looking {
+    color: var(--rose);
+  }
+
+  .skills {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 36px 4px 20px;
+  }
+  .skills > h2 {
+    font-size: 1.75rem; /* 28px */
+    line-height: 38px;
+  }
+  .groups {
+    display: grid;
+    gap: 18px;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-body);
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--colour);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips li {
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 20px;
+  }
+  .languages {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+
+  .contact {
+    padding: 36px 4px 56px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 32px 20px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--card);
+    text-align: center;
+  }
+  .email a {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 7vw, 1.75rem);
+    line-height: 38px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .email a:hover {
+    color: var(--violet);
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 12px;
+  }
+  .actions :global(copy-button button) {
+    width: 100%;
+  }
+
+  @media (min-width: 900px) {
+    .bio {
+      grid-template-columns: minmax(0, 784fr) minmax(0, 336fr);
+      gap: 80px;
+      padding: 24px 0 32px;
+    }
+    .picture {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: stretch;
+    }
+    .words {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .paragraph {
+      font-size: 1.1875rem; /* 19px */
+      line-height: 31px;
+    }
+    .box {
+      padding: 24px;
+    }
+    .skills {
+      gap: 28px;
+      padding: 64px 0 32px;
+    }
+    .skills > h2 {
+      font-size: 2.5rem; /* 40px */
+      line-height: 52px;
+    }
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .group {
+      padding: 24px;
+    }
+    .contact {
+      padding: 64px 0 104px;
+    }
+    .card {
+      padding: 56px;
+    }
+    .email a {
+      font-size: 2.5rem; /* 40px */
+      line-height: 52px;
+    }
+    .actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-self: center;
+    }
+  }
+</style>

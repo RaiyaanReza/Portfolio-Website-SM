@@ -1,5 +1,5 @@
 ---
-import Backdrop from '../../components/effects/Backdrop.astro';
+import PageHeader from '../../components/layout/PageHeader.astro';
 import Filters from '../../components/research/Filters.astro';
 import PaperCard from '../../components/research/PaperCard.astro';
 import { getPapers, getThreads, inWords, statusLabel } from '../../data/research';
@@ -29,30 +29,7 @@ const lead =
 ---
 
 <BaseLayout title="Research" description={lead}>
-  <div class="page-header">
-    <Backdrop
-      glows={[
-        { colour: 'violet', wide: [820, -380, 728], narrow: [60, -160, 468] },
-        { colour: 'rose', wide: [-260, 80, 492], narrow: [-200, 120, 328] },
-      ]}
-      wide={[
-        'M-5 62C255 96 495 22 755 46C995 68 1215 20 1445 0',
-        'M-5 76C255 110 495 36 755 60C995 82 1215 34 1445 14',
-        'M-5 90C255 124 495 50 755 74C995 96 1215 48 1445 28',
-      ]}
-      narrow={[
-        'M-5 46C65 58 125 80 215 56C295 36 335 6 395 0',
-        'M-5 58C65 70 125 92 215 68C295 48 335 18 395 12',
-        'M-5 70C65 82 125 104 215 80C295 60 335 30 395 24',
-      ]}
-      height={100}
-    />
-    <div class="container title">
-      <p class="mono kicker">{used.map((thread) => thread.name).join(' · ')}</p>
-      <h1>Research</h1>
-      <p class="lead">{lead}</p>
-    </div>
-  </div>
+  <PageHeader kicker={used.map((thread) => thread.name).join(' · ')} title="Research" lead={lead} />
 
   <ul class="summaries container">
     {
@@ -87,28 +64,6 @@ const lead =
 </BaseLayout>
 
 <style>
-  .page-header {
-    position: relative;
-    padding: 116px 0 96px;
-  }
-  .title {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding-inline: 4px;
-  }
-  .kicker {
-    color: var(--violet);
-  }
-  h1 {
-    font-size: 2.125rem; /* 34px */
-    line-height: 44px;
-  }
-  .lead {
-    color: var(--text-secondary);
-    line-height: 28px;
-  }
-
   .summaries {
     display: grid;
     gap: 10px;
@@ -178,20 +133,6 @@ const lead =
     }
   }
   @media (min-width: 900px) {
-    .page-header {
-      padding: 168px 0 150px;
-    }
-    h1 {
-      font-size: 3.5rem; /* 56px */
-      line-height: 68px;
-    }
-    .lead {
-      font-size: 1.1875rem;
-      line-height: 31px;
-    }
-    .title {
-      padding-inline: 0;
-    }
     .summaries {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 24px;

@@ -1,0 +1,78 @@
+---
+/** Four circles: a start, a check, and the two ways it can end. */
+interface Props {
+  steps: [start: string, check: string, yes: string, no: string];
+}
+
+const [start, check, yes, no] = Astro.props.steps;
+---
+
+<svg class="flow" viewBox="0 0 460 260" role="img" aria-label={`${start}, then ${check}, then ${yes} or ${no}`}>
+  <path class="in" d="M104 130H174"></path>
+  <path class="yes" d="M270 130C311 130 311 60 352 60"></path>
+  <path class="no" d="M270 130C311 130 311 200 352 200"></path>
+  <circle class="start" cx="56" cy="130" r="47"></circle>
+  <circle class="check" cx="222" cy="130" r="47"></circle>
+  <circle class="answer" cx="400" cy="60" r="47"></circle>
+  <circle class="refer" cx="400" cy="200" r="47"></circle>
+  <text x="56" y="130">{start}</text>
+  <text x="222" y="130">{check}</text>
+  <text x="400" y="60">{yes}</text>
+  <text x="400" y="200">{no}</text>
+  <circle class="pulse" cx="104" cy="130" r="7"></circle>
+</svg>
+
+<style>
+  .flow {
+    justify-self: center;
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+  }
+  path {
+    fill: none;
+    stroke-width: 2;
+  }
+  circle {
+    fill: var(--bg);
+    stroke-width: 2;
+  }
+  .in,
+  .start {
+    stroke: var(--line);
+  }
+  .yes,
+  .check,
+  .answer {
+    stroke: var(--teal);
+  }
+  .answer {
+    fill: var(--teal-soft);
+  }
+  .no,
+  .refer {
+    stroke: var(--amber);
+  }
+  .pulse {
+    fill: var(--text);
+    stroke: none;
+  }
+  text {
+    fill: var(--text);
+    font-size: 17px; /* the drawing shrinks on a phone, so the words start larger */
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  @media (min-width: 600px) {
+    text {
+      font-size: 15px;
+    }
+  }
+  /* Beside the words on a small laptop, the drawing is narrow again. */
+  @media (min-width: 900px) and (max-width: 1199px) {
+    text {
+      font-size: 18px;
+    }
+  }
+</style>

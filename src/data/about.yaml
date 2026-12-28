@@ -1,0 +1,10 @@
+# The About page.
+about:
+  kicker: Dhaka, Bangladesh
+  title: About me
+  bio:
+    - I’m Sanjana Aktar Maria, from Dhaka. I studied computer science and engineering, with a minor in mathematics, at North South University.
+    - My research is on small language models, retrieval and visual reasoning, mostly in Bengali. I like careful tests. I want to know where a model fails before anyone relies on it.
+  next: Efficient neural networks and optimisation, meaning how to get more from less compute and measure it honestly.
+  lookingFor: A PhD position, and full-time machine learning roles.
+  languages: Bengali (native), English, Hindi (basic)

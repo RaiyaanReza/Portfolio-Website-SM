@@ -1,0 +1,10 @@
+# Study and courses, shown in the order written here.
+education:
+  items:
+    - title: BSc in Computer Science and Engineering
+      where: Minor in Mathematics · North South University, Dhaka
+      when: Sep 2021 to Dec 2026 · CGPA 3.58 of 4.00
+
+    - title: Data Science short course
+      where: With Dr. Jennifer Widom (Stanford University)
+      when: March 2024

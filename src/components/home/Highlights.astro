@@ -1,0 +1,173 @@
+---
+/** A short timeline and the awards, with the way to the Experience page. */
+import { getAwards, getRoles, monthLabel } from '../../data/profile';
+import HomeSection from './HomeSection.astro';
+
+const roles = (await getRoles())
+  .filter((role) => role.home)
+  .sort((a, b) => a.from.localeCompare(b.from));
+const awards = await getAwards();
+---
+
+<HomeSection number="04" colour="amber" title="Experience and awards">
+  <ol class="timeline">
+    {
+      roles.map((role) => (
+        <li>
+          <p class="mono date">{monthLabel(role.from)}</p>
+          <h3 class="role">{role.home!.title}</h3>
+          <p class="where">{role.home!.where}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <ul class="awards">
+    {
+      awards.map((award) => (
+        <li style={`--colour: var(--${award.colour})`}>
+          <span class="medal" aria-hidden="true" />
+          <div>
+            <h3 class="prize">{award.title}</h3>
+            <p class="where">{award.short}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="more" href="/experience/">See all experience <span aria-hidden="true">→</span></a>
+</HomeSection>
+
+<style>
+  ol,
+  ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline {
+    gap: 20px;
+  }
+  .timeline li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  /* A dot, and a line that runs on to the next one. */
+  .timeline li::before {
+    content: '';
+    height: 14px;
+    background:
+      radial-gradient(circle closest-side, var(--violet) 98%, transparent) left / 14px 14px no-repeat,
+      linear-gradient(var(--line), var(--line)) right / calc(100% - 14px) 2px no-repeat;
+  }
+  .date {
+    color: var(--violet);
+  }
+  .role {
+    font-family: var(--font-body);
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .where {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+  .awards {
+    gap: 14px;
+  }
+  .awards li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .medal {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--colour);
+    border-radius: 50%;
+  }
+  .medal::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--colour);
+  }
+  .awards div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .prize {
+    font-size: 1.625rem; /* 26px */
+    line-height: 36px;
+  }
+  .more {
+    align-self: flex-start;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+  }
+  .more:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 900px) {
+    .timeline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 0;
+    }
+    .timeline li {
+      padding-right: 24px;
+    }
+    .awards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .awards li {
+      gap: 12px;
+      padding: 18px;
+    }
+    .medal {
+      width: 40px;
+      height: 40px;
+    }
+    .medal::after {
+      width: 16px;
+      height: 16px;
+    }
+    .prize {
+      font-size: 1.375rem; /* 22px */
+      line-height: 30px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .awards li {
+      gap: 16px;
+      padding: 22px;
+    }
+    .medal {
+      width: 48px;
+      height: 48px;
+    }
+    .medal::after {
+      width: 20px;
+      height: 20px;
+    }
+    .prize {
+      font-size: 1.625rem; /* 26px */
+      line-height: 36px;
+    }
+  }
+</style>

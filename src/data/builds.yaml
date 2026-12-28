@@ -1,0 +1,11 @@
+# "What I build" on the Home page, one card each.
+builds:
+  items:
+    - eyebrow: KrishokTech · my capstone
+      title: Farm advice that knows when to refer
+      line: ask → check → answer or refer · 2nd runner-up, ACM ECE Capstone 2026
+      paper: krishoktech # folder name of the paper behind "Read the story"
+      buttons: # "link" is the name of a link in that paper's file; or give a "url"
+        - { text: Open prototype, link: Prototype }
+        - { text: Code, link: Code }
+      flow: [Ask, Check, Answer, Refer] # the four circles: start, check, yes, no

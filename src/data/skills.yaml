@@ -1,0 +1,18 @@
+# Skills on the About page, grouped by the work that used them.
+skills:
+  groups:
+    - name: Language and retrieval research
+      colour: teal # rose, teal, amber or violet
+      items: [NLP, Retrieval-augmented generation, Statistics]
+
+    - name: Vision work
+      colour: amber
+      items: [Computer vision, Image processing, OpenCV]
+
+    - name: Model training
+      colour: rose
+      items: [PyTorch, TensorFlow, Python, Colab, Kaggle]
+
+    - name: Software and web
+      colour: violet
+      items: [JavaScript, React, Next.js, Node.js, HTML, CSS, Java, C, C++]

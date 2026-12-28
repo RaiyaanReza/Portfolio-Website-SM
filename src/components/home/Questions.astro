@@ -1,0 +1,121 @@
+---
+/** One card for each research thread: its question and the papers that answer it. */
+import { getPapers, getThreads, inWords, statusLabel } from '../../data/research';
+import HomeSection from './HomeSection.astro';
+
+const threads = await getThreads();
+const papers = await getPapers();
+---
+
+<HomeSection number="01" colour="rose" title={`${inWords(threads.length)} questions I work on`}>
+  <p slot="line">Each question leads to the papers that answer it.</p>
+  <ul class="cards">
+    {
+      threads.map((thread) => (
+        <li class="card" style={`--colour: ${thread.css}`}>
+          <span class="bar" aria-hidden="true" />
+          <p class="mono thread">{thread.name}</p>
+          <h3>{thread.question}</h3>
+          <ul class="papers">
+            {papers
+              .filter((paper) => paper.thread.id === thread.id)
+              .map((paper) => (
+                <li>
+                  <a href={`/research/${paper.id}/`}>
+                    <span class="title">
+                      <span class="short">{paper.data.shortName}</span>{'\u00a0'}<span aria-hidden="true">→</span>
+                    </span>
+                    <span class="mono status">{statusLabel[paper.data.status]}</span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</HomeSection>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+  }
+  .bar {
+    width: 48px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--colour);
+  }
+  .thread {
+    color: var(--colour);
+  }
+  h3 {
+    font-size: 1.625rem; /* 26px */
+    line-height: 36px;
+  }
+  .papers {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: auto 0 0;
+  }
+  .papers li {
+    border-top: 1px solid var(--line);
+  }
+  a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .status {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  a:hover .short {
+    color: var(--violet);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 900px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .card {
+      padding: 22px;
+    }
+    h3 {
+      font-size: 1.375rem; /* 22px */
+      line-height: 32px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .card {
+      padding: 28px;
+    }
+    h3 {
+      font-size: 1.625rem; /* 26px */
+      line-height: 36px;
+    }
+  }
+</style>

@@ -1,8 +1,50 @@
 ---
 import Banner from '../components/home/Banner.astro';
+import Builds from '../components/home/Builds.astro';
+import Highlights from '../components/home/Highlights.astro';
+import HomeSection from '../components/home/HomeSection.astro';
+import LookingFor from '../components/home/LookingFor.astro';
+import Questions from '../components/home/Questions.astro';
+import ThreadRail from '../components/home/ThreadRail.astro';
+import ResearchMap from '../components/research/ResearchMap.astro';
+import { getThreads, inWords } from '../data/research';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const count = inWords((await getThreads()).length);
 ---
 
 <BaseLayout>
   <Banner />
+  <div class="sections">
+    <ThreadRail />
+    <Questions />
+    <HomeSection number="02" colour="teal" title="Research map">
+      <p slot="line">
+        <span class="pickable">Tap a thread to see its methods and papers.</span>
+        <span class="plain">{count} threads, the methods in each, and the papers.</span>
+      </p>
+      <ResearchMap />
+    </HomeSection>
+    <Builds />
+    <Highlights />
+    <LookingFor />
+  </div>
 </BaseLayout>
+
+<style>
+  .sections {
+    position: relative;
+  }
+  /* Picking works on wide screens with JavaScript; elsewhere the line must not ask for it. */
+  .pickable {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    :global(html.js) .pickable {
+      display: inline;
+    }
+    :global(html.js) .plain {
+      display: none;
+    }
+  }
+</style>

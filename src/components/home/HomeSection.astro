@@ -1,0 +1,102 @@
+---
+/**
+ * One section of the Home page: its number, title and line, and its marker on
+ * the thread rail.
+ */
+interface Props {
+  id?: string;
+  number?: string;
+  colour?: 'rose' | 'teal' | 'amber' | 'violet';
+  title?: string;
+}
+
+const { id, number, colour = 'violet', title } = Astro.props;
+const headingId = title ? `home-${number}` : undefined;
+---
+
+<section class="home-section" id={id} aria-labelledby={headingId}>
+  <span class="marker" aria-hidden="true"></span>
+  <div class="container body">
+    {
+      title && (
+        <header class="heading">
+          <p class="mono number" style={`color: var(--${colour})`} aria-hidden="true">
+            {number}
+          </p>
+          <h2 id={headingId}>{title}</h2>
+          <slot name="line" />
+        </header>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style>
+  .home-section {
+    position: relative;
+    padding: 52px 0 8px;
+  }
+  .home-section:last-of-type {
+    padding-bottom: 56px;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-inline: 4px;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h2 {
+    font-size: 1.75rem; /* 28px */
+    line-height: 38px;
+  }
+  .heading :global(p:not(.number)) {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+  .marker {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .home-section {
+      padding: 96px 0 24px;
+    }
+    .home-section:last-of-type {
+      padding-bottom: 104px;
+    }
+    .body {
+      gap: 36px;
+      padding-inline: 0;
+    }
+    h2 {
+      font-size: 2.5rem; /* 40px */
+      line-height: 52px;
+    }
+    .heading :global(p:not(.number)) {
+      font-size: 1.1875rem; /* 19px */
+      line-height: 31px;
+    }
+  }
+
+  /* The rail needs the wide margin beside the 1200px column. */
+  @media (min-width: 1360px) {
+    .marker {
+      display: block;
+      position: absolute;
+      top: 96px;
+      left: calc(100% * 56 / 1440 - 14px); /* on the middle thread */
+      z-index: 1;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--violet);
+      border-radius: 50%;
+      background: var(--bg);
+    }
+  }
+</style>

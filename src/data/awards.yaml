@@ -1,0 +1,19 @@
+# Awards, shown in the order written here, on the Home and Experience pages.
+# For a certificate or photo, save it in src/assets/awards/ and add a line such as
+#   photo: ../assets/awards/capstone.jpg
+awards:
+  items:
+    - title: 2nd runner-up
+      short: ACM ECE Capstone 2026, among 200+ teams # the Home page
+      text: ACM ECE Capstone 2026, among 200+ teams, with KrishokTech. # the Experience page
+      colour: amber # rose, teal, amber or violet
+
+    - title: Finalist
+      short: SOLVIO AI Hackathon 2025, among 538 teams
+      text: SOLVIO AI Hackathon 2025, among 538 teams from 60+ institutions.
+      colour: teal
+
+    - title: Champion
+      short: CyberFrames 2026, first of 183 teams
+      text: CyberFrames 2026. Led Team StarDust to first of 183 teams in a national short-video contest on cybersecurity.
+      colour: rose

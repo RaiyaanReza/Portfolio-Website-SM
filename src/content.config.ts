@@ -9,6 +9,8 @@ import { z } from 'astro/zod';
 /** The words a paper's "status" may use. The labels are in src/data/research.ts. */
 const statuses = ['published', 'accepted', 'under-review', 'preprint'] as const;
 
+const colour = z.enum(['rose', 'teal', 'amber', 'violet']);
+
 const site = defineCollection({
   loader: file('src/data/site.yaml'),
   schema: z.strictObject({
@@ -39,7 +41,84 @@ const threads = defineCollection({
     name: z.string(),
     question: z.string(),
     methods: z.array(z.string()),
-    colour: z.enum(['rose', 'teal', 'amber', 'violet']),
+    colour,
+  }),
+});
+
+/* The facts on the Home, Experience and About pages. Each file holds one list, in the order shown. */
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Write a month as year-month in quotes, such as "2026-09".');
+
+const experience = defineCollection({
+  loader: file('src/data/experience.yaml'),
+  schema: z.strictObject({
+    roles: z.array(
+      z.strictObject({
+        title: z.string(),
+        where: z.string(),
+        from: month,
+        to: z.union([z.literal('now'), month], { error: 'Write "now", or a year-month in quotes such as "2026-02".' }),
+        detail: z.string().default(''),
+        home: z.strictObject({ title: z.string(), where: z.string() }).optional(),
+      }),
+    ),
+  }),
+});
+
+const education = defineCollection({
+  loader: file('src/data/education.yaml'),
+  schema: z.strictObject({
+    items: z.array(z.strictObject({ title: z.string(), where: z.string(), when: z.string() })),
+  }),
+});
+
+const awards = defineCollection({
+  loader: file('src/data/awards.yaml'),
+  schema: ({ image }) =>
+    z.strictObject({
+      items: z.array(
+        z.strictObject({ title: z.string(), short: z.string(), text: z.string(), colour, photo: image().optional() }),
+      ),
+    }),
+});
+
+const about = defineCollection({
+  loader: file('src/data/about.yaml'),
+  schema: z.strictObject({
+    kicker: z.string(),
+    title: z.string(),
+    bio: z.array(z.string()).min(1),
+    next: z.string(),
+    lookingFor: z.string(),
+    languages: z.string(),
+  }),
+});
+
+const skills = defineCollection({
+  loader: file('src/data/skills.yaml'),
+  schema: z.strictObject({
+    groups: z.array(z.strictObject({ name: z.string(), colour, items: z.array(z.string()).min(1) })),
+  }),
+});
+
+const builds = defineCollection({
+  loader: file('src/data/builds.yaml'),
+  schema: z.strictObject({
+    items: z.array(
+      z.strictObject({
+        eyebrow: z.string(),
+        title: z.string(),
+        line: z.string(),
+        paper: z.string().optional(),
+        buttons: z.array(
+          z
+            .strictObject({ text: z.string(), link: z.string().optional(), url: z.url().optional() })
+            .refine((button) => (button.link === undefined) !== (button.url === undefined), {
+              message: 'Each button needs either "url", or "link" with the name of a link in the paper.',
+            }),
+        ),
+        flow: z.tuple([z.string(), z.string(), z.string(), z.string()]).optional(),
+      }),
+    ),
   }),
 });
 
@@ -187,4 +266,4 @@ const papers = defineCollection({
       }),
 });
 
-export const collections = { site, threads, papers };
+export const collections = { site, threads, papers, experience, education, awards, about, skills, builds };

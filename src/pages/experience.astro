@@ -1,0 +1,245 @@
+---
+import { Image } from 'astro:assets';
+import PageHeader from '../components/layout/PageHeader.astro';
+import { getAwards, getEducation, getRoles } from '../data/profile';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const roles = await getRoles();
+const education = await getEducation();
+const awards = await getAwards();
+
+const first = Math.min(...roles.map((role) => Number(role.from.slice(0, 4))));
+const last = roles.some((role) => role.to === 'now') ? 'now' : Math.max(...roles.map((role) => Number(role.to.slice(0, 4))));
+const lead = 'Teaching, training and awards.';
+---
+
+<BaseLayout title="Experience" description={lead}>
+  <PageHeader kicker={`${first} to ${last}`} title="Experience" lead={lead} />
+
+  <section class="roles container" aria-labelledby="roles-heading">
+    <h2 class="sr-only" id="roles-heading">Roles</h2>
+    <ol>
+      {
+        roles.map((role) => (
+          <li>
+            <div class="card">
+              <p class="mono date">{role.when}</p>
+              <h3>{role.title}</h3>
+              <p class="where">{role.where}</p>
+              {role.detail && <p class="detail">{role.detail}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="education container" aria-labelledby="education-heading">
+    <h2 id="education-heading">Education</h2>
+    <ul>
+      {
+        education.map((item) => (
+          <li class="box">
+            <h3>{item.title}</h3>
+            <p class="where">{item.where}</p>
+            <p class="mono when">{item.when}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="awards container" aria-labelledby="awards-heading">
+    <h2 id="awards-heading">Awards</h2>
+    <ul>
+      {
+        awards.map((award) => (
+          <li class="box" style={`--colour: var(--${award.colour})`}>
+            {award.photo && (
+              <Image
+                class="photo"
+                src={award.photo}
+                alt={`Certificate or photo: ${award.title}`}
+                widths={[350, 700]}
+                sizes="(min-width: 900px) 350px, 100vw"
+              />
+            )}
+            <span class="bar" aria-hidden="true" />
+            <h3>{award.title}</h3>
+            <p class="text">{award.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Roles: a line with a dot for each, the card beside it. */
+  .roles {
+    padding-block: 24px 20px;
+    padding-inline: 4px;
+  }
+  .roles li {
+    position: relative;
+    padding: 8px 0 8px 28px;
+  }
+  .roles li::before,
+  .roles li::after {
+    content: '';
+    position: absolute;
+  }
+  .roles li::before {
+    top: 0;
+    bottom: 0;
+    left: 6px;
+    width: 2px;
+    background: var(--line);
+  }
+  .roles li::after {
+    top: 28px;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+  .card,
+  .box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .card {
+    padding: 18px;
+  }
+  .date {
+    color: var(--violet);
+  }
+  .card h3 {
+    font-family: var(--font-body);
+    font-size: 1.1875rem; /* 19px */
+    font-weight: 600;
+    line-height: 28px;
+  }
+  .where {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+  .detail {
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+
+  .education,
+  .awards {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-block: 36px 20px;
+    padding-inline: 4px;
+  }
+  .awards {
+    padding-bottom: 56px;
+  }
+  h2 {
+    font-size: 1.75rem; /* 28px */
+    line-height: 38px;
+  }
+  .education ul,
+  .awards ul {
+    display: grid;
+    gap: 14px;
+  }
+  .box h3 {
+    font-size: 1.625rem; /* 26px */
+    line-height: 36px;
+  }
+  .education .box {
+    padding: 20px;
+  }
+  .when {
+    color: var(--teal);
+  }
+  .awards .box {
+    gap: 12px;
+    padding: 16px;
+  }
+  .photo {
+    width: 100%;
+    height: 134px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+  .bar {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--colour);
+  }
+  .text {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 24px;
+  }
+
+  @media (min-width: 900px) {
+    .roles {
+      padding: 32px 0;
+    }
+    /* The date moves out to the left of the line. */
+    .roles li {
+      padding-left: 270px;
+    }
+    .roles li::before {
+      left: 234px;
+    }
+    .roles li::after {
+      left: 228px;
+    }
+    .date {
+      position: absolute;
+      top: 26px;
+      left: 0;
+    }
+    .card {
+      padding: 26px;
+    }
+    .education,
+    .awards {
+      gap: 28px;
+      padding: 64px 0 32px;
+    }
+    .awards {
+      padding-bottom: 104px;
+    }
+    h2 {
+      font-size: 2.5rem; /* 40px */
+      line-height: 52px;
+    }
+    .education ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .awards ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .education .box {
+      padding: 28px;
+    }
+    .awards .box {
+      padding: 20px;
+    }
+  }
+</style>

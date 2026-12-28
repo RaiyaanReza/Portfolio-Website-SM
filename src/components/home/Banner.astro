@@ -113,7 +113,8 @@ const last = count - 1;
   .inner {
     position: relative;
     display: grid;
-    justify-items: center;
+    /* The words keep the left edge of the sections below; the picture sits in the middle. */
+    justify-items: start;
     gap: 36px;
     padding-block: 112px 96px;
   }
@@ -126,6 +127,9 @@ const last = count - 1;
     max-width: 594px;
     padding-inline: 4px;
     container-type: inline-size;
+  }
+  .inner > :global(.portrait) {
+    justify-self: center;
   }
   h1 {
     display: flex;
@@ -276,6 +280,12 @@ const last = count - 1;
       gap: 14px;
       width: auto;
       padding-top: 0;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .copy {
+      padding-inline: 0;
     }
   }
 

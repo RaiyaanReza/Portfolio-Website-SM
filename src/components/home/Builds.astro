@@ -1,0 +1,94 @@
+---
+/** "What I build": one card for each entry of src/data/builds.yaml. */
+import { getBuilds } from '../../data/profile';
+import Button from '../ui/Button.astro';
+import FlowDiagram from './FlowDiagram.astro';
+import HomeSection from './HomeSection.astro';
+
+const builds = await getBuilds();
+---
+
+<HomeSection number="03" colour="teal" title="What I build" id="build">
+  {
+    builds.map((build) => (
+      <article class:list={['card', { wide: build.flow }]}>
+        <div class="words">
+          <p class="mono eyebrow">{build.eyebrow}</p>
+          <h3>{build.title}</h3>
+          <p class="line">{build.line}</p>
+          <div class="actions">
+            {build.buttons.map((button, i) => (
+              <Button href={button.url} variant={i === 0 ? 'filled' : 'outline'}>
+                {button.text}
+              </Button>
+            ))}
+          </div>
+          {build.story && (
+            <a class="story" href={build.story}>
+              Read the story <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+        {build.flow && <FlowDiagram steps={build.flow} />}
+      </article>
+    ))
+  }
+</HomeSection>
+
+<style>
+  .card {
+    display: grid;
+    gap: 28px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--card);
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .eyebrow {
+    color: var(--teal);
+  }
+  h3 {
+    font-size: 1.75rem; /* 28px */
+    line-height: 38px;
+  }
+  .line {
+    color: var(--text-secondary);
+    line-height: 28px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  .story {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 20px;
+    text-decoration: none;
+  }
+  .story:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 900px) {
+    .card {
+      align-items: center;
+      gap: 40px;
+      padding: 48px;
+    }
+    .wide {
+      grid-template-columns: minmax(0, 602fr) minmax(0, 460fr);
+    }
+    h3 {
+      font-size: 2.5rem; /* 40px */
+      line-height: 52px;
+    }
+  }
+</style>

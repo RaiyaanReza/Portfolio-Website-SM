@@ -1,0 +1,30 @@
+# Teaching and training. The Experience page shows the newest first. The Home page
+# shows the entries that have a "home" line, oldest first.
+experience:
+  roles:
+    - title: Undergraduate Teaching Assistant
+      where: Electrical and Computer Engineering, North South University
+      from: '2026-09' # year-month, in quotes
+      to: now # "now", or a year-month in quotes
+      detail: '' # the courses and what she does; nothing shows while this is empty
+      home: { title: Teaching assistant, where: Electrical and Computer Engineering }
+
+    - title: Trainee, Nippon AI Dojo
+      where: Chowagiken Corporation (Japan) and AI Samurai Japan (Bangladesh)
+      from: '2025-09'
+      to: '2026-02'
+      detail: ''
+      home: { title: AI trainee, where: Nippon AI Dojo }
+
+    - title: Undergraduate Teaching Assistant
+      where: Mathematics and Physics, North South University
+      from: '2024-09'
+      to: '2025-09'
+      detail: ''
+      home: { title: Teaching assistant, where: 'Mathematics, Physics, History and Philosophy' }
+
+    - title: Undergraduate Teaching Assistant
+      where: History and Philosophy, North South University
+      from: '2024-09'
+      to: '2025-09'
+      detail: ''
